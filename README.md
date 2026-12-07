@@ -12,15 +12,43 @@ This plugin targets **Flutter 3.47** stable, which ships with **Dart 3.13**. The
 
 Install this plugin on its own. Do not keep the official Dart and Flutter plugin (`dart-flutter`) installed at the same time: the skill names match, so the agent would see two copies.
 
-Cursor loads a local plugin from `~/.cursor/plugins/local/<name>/`. Clone this repo and copy it there, then reload the window:
+**Ask first.** Before copying any files, ask whether to install at **project** scope or **local (user)** scope. Do not default to local. Do not install until the user chooses.
+
+| Scope | Who it affects | When to use it |
+|---|---|---|
+| **Project** | Only the current workspace | One app, or a worktree that should own the skills and rules |
+| **Local (user)** | Every workspace on this machine | You want the plugin available in all Cursor projects |
+
+Clone once, then follow the scope the user picked:
 
 ```bash
 git clone https://github.com/MarioSQuilantan/agent-plugins.git
+```
+
+### Project scope
+
+Copy the skills and rules into the Flutter app (or worktree) root. Replace `<project-root>` with that directory:
+
+```bash
+mkdir -p <project-root>/.cursor/skills <project-root>/.cursor/rules
+rsync -a --delete agent-plugins/skills/ <project-root>/.cursor/skills/
+rsync -a agent-plugins/rules/*.mdc <project-root>/.cursor/rules/
+```
+
+Project scope does **not** use `~/.cursor/plugins/local/`. If a local copy of this plugin is already there, remove or disable it so Cursor does not load two copies.
+
+### Local (user) scope
+
+Cursor loads disk plugins from `~/.cursor/plugins/local/<name>/`:
+
+```bash
 mkdir -p ~/.cursor/plugins/local
 rsync -a --delete --exclude='.git' agent-plugins/ ~/.cursor/plugins/local/flutter-clean-architecture/
 ```
 
-In Cursor Settings, enable **Flutter Clean Architecture**. The Dart MCP server runs `dart mcp-server`, so `dart` must be on your `PATH`.
+Then reload the window (**Developer: Reload Window**) and enable **Flutter Clean Architecture** in Customize. Filter by user or workspace to confirm the scope.
+
+The Dart MCP server runs `dart mcp-server`, so `dart` must be on your `PATH`.
 
 Claude and Codex use the manifests in `.claude-plugin/` and `.codex-plugin/`. The plugin name in every manifest is `flutter-clean-architecture`.
 
