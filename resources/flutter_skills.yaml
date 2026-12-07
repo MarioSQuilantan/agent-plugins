@@ -507,7 +507,7 @@
     *   Create an AppConfig class in core/config with one implementation per flavor registered with @LazySingleton(as: AppConfig, env: ['<flavor>']). Shared values live once in AppConfig.
     *   Make the DI setup take the environment, add a shared bootstrap in app/, and one main_<flavor>.dart per flavor that only calls it.
     *   Configure Android productFlavors and, on iOS, three xcconfig files per flavor (Debug, Release, and Profile). Profile includes Release.xcconfig. Each file also includes that configuration's Pods-Runner xcconfig. Add schemes named after the flavor and Podfile mappings. List iOS steps for the user when they cannot be verified.
-    *   Create .vscode/launch.json when it is missing, with one entry per flavor that runs --flavor <flavor> with lib/main_<flavor>.dart. When it exists, add only the missing entries. Warn when .gitignore ignores .vscode/.
+    *   Create .vscode/launch.json when it is missing, with one entry per flavor that runs --flavor <flavor> with lib/main_<flavor>.dart. When it exists, add only the missing entries. Commit .vscode/launch.json. Do not add .vscode/ to .gitignore; if it is already ignored, remove that ignore.
     *   Run build_runner clean before build, run or build each touched flavor, and report which flavors were verified.
   resources:
     - https://docs.flutter.dev/deployment/flavors
