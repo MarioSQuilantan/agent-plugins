@@ -15,7 +15,7 @@ Use the flavor names the project already has. Do not create, rename, or remove a
 - When the project has flavors, each entry point selects its flavor explicitly and passes it to the shared bootstrap in `app/`, which passes it to the DI setup as the `injectable` environment. Entry points contain no other startup code.
 - Never fall back to another flavor when a value or a flavor is missing. Never treat a missing or unknown flavor as production.
 - A production build never reads development or pre-production values.
-- A flavor has the same name in its entry point, its `injectable` environment, its `.env` file, the Android `productFlavors`, the iOS scheme and build configurations, and its `.vscode/launch.json` entry, which runs `--flavor <flavor>` with `lib/main_<flavor>.dart`.
+- A flavor has the same name in its entry point, its `injectable` environment, its `.env` file, the Android `productFlavors`, the iOS scheme and build configurations, and its `.vscode/launch.json` entry, which runs `--flavor <flavor>` with `lib/main_<flavor>.dart`. Commit `.vscode/launch.json`. Do not ignore `.vscode/` in `.gitignore`.
 
 ## Configuration in core/config
 

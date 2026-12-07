@@ -37,7 +37,7 @@ To go from a single environment to several, rename `.env` to `.env.<name>` for t
 - [ ] **6. DI and bootstrap.** Make the DI setup take the environment. Add one shared `bootstrap` in `app/` and one `main_<flavor>.dart` per flavor that only calls it. A single environment also uses `bootstrap`; `main.dart` only calls it.
 - [ ] **7. Android.** Several flavors only: add a flavor dimension and one entry per flavor in `productFlavors`.
 - [ ] **8. iOS.** Several flavors only: add the build configurations, xcconfig files, schemes, and Podfile mappings for each flavor.
-- [ ] **9. Launch configs.** Several flavors only: create `.vscode/launch.json` when it is missing, with one entry per flavor. When it exists, add only the missing entries and keep the others. If `.gitignore` ignores `.vscode/`, tell the user the file stays local.
+- [ ] **9. Launch configs.** Several flavors only: create `.vscode/launch.json` when it is missing, with one entry per flavor. When it exists, add only the missing entries and keep the others. Commit `.vscode/launch.json`. Do not add `.vscode/` to `.gitignore`. If `.gitignore` already ignores `.vscode/`, remove that ignore so the launch configs stay shared.
 - [ ] **10. Generate.** Run `dart run build_runner clean`, then the project's `build_runner build` command.
 - [ ] **11. Verify.** Run or build each touched flavor (`flutter run --flavor <flavor> -t lib/main_<flavor>.dart`). Report which flavors ran and which could not, for example iOS without a Mac.
 
