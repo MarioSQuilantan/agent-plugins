@@ -10,22 +10,50 @@ This plugin targets **Flutter 3.47** stable, which ships with **Dart 3.13**. The
 
 ## Installation
 
-Install this plugin on its own. Do not keep the official Dart and Flutter plugin (`dart-flutter`) installed at the same time: the skill names match, so the agent would see two copies.
+This fork ships packaged plugins for **Cursor**, **Claude Code**, and **Codex**. The plugin name in every manifest is `flutter-clean-architecture`.
 
-**Ask first.** Before copying any files, ask whether to install at **project** scope or **local (user)** scope. Do not default to local. Do not install until the user chooses.
+Install this plugin on its own. Do not keep the official Dart and Flutter plugin (`dart-flutter`) installed at the same time: the `flutter-*` skill names match, so the agent would see two copies.
+
+The Dart MCP server runs `dart mcp-server`, so `dart` must be on your `PATH`.
+
+**Ask first.** Before installing, ask which tools to set up (Cursor, Claude Code, Codex, or more than one). Do not install until the user chooses. For Cursor only, also ask **project** vs **local (user)** scope; do not default to local.
+
+### Claude Code
+
+Adds skills and the Dart MCP server from this repo's marketplace:
+
+```bash
+claude plugin marketplace add MarioSQuilantan/agent-plugins
+claude plugin install flutter-clean-architecture@flutter-clean-architecture
+claude plugin marketplace list
+```
+
+Claude Code plugins do **not** load rules automatically. Copy the rule bodies you want from `rules/*.md` into the project's `CLAUDE.md` (or append them there).
+
+### Codex
+
+```bash
+codex plugin marketplace add MarioSQuilantan/agent-plugins
+codex plugin add flutter-clean-architecture@flutter-clean-architecture
+codex plugin list
+```
+
+Codex plugins also skip rules. Copy `rules/*.md` into the project's `.agent/rules/` directory, or append them to `CODEX.md`.
+
+### Cursor
+
+Clone once when you need a disk copy:
+
+```bash
+git clone https://github.com/MarioSQuilantan/agent-plugins.git
+```
 
 | Scope | Who it affects | When to use it |
 |---|---|---|
 | **Project** | Only the current workspace | One app, or a worktree that should own the skills and rules |
 | **Local (user)** | Every workspace on this machine | You want the plugin available in all Cursor projects |
 
-Clone once, then follow the scope the user picked:
-
-```bash
-git clone https://github.com/MarioSQuilantan/agent-plugins.git
-```
-
-### Project scope
+#### Project scope
 
 Copy the skills and rules into the Flutter app (or worktree) root. Replace `<project-root>` with that directory:
 
@@ -37,7 +65,7 @@ rsync -a agent-plugins/rules/*.mdc <project-root>/.cursor/rules/
 
 Project scope does **not** use `~/.cursor/plugins/local/`. If a local copy of this plugin is already there, remove or disable it so Cursor does not load two copies.
 
-### Local (user) scope
+#### Local (user) scope
 
 Cursor loads disk plugins from `~/.cursor/plugins/local/<name>/`:
 
@@ -48,9 +76,9 @@ rsync -a --delete --exclude='.git' agent-plugins/ ~/.cursor/plugins/local/flutte
 
 Then reload the window (**Developer: Reload Window**) and enable **Flutter Clean Architecture** in Customize. Filter by user or workspace to confirm the scope.
 
-The Dart MCP server runs `dart mcp-server`, so `dart` must be on your `PATH`.
+### Other tools
 
-Claude and Codex use the manifests in `.claude-plugin/` and `.codex-plugin/`. The plugin name in every manifest is `flutter-clean-architecture`.
+Antigravity, GitHub Copilot, and other MCP clients are **not** packaged for this fork. Use the official [Flutter AI get-started](https://docs.flutter.dev/ai/get-started) guide if you need those, or wire skills and `dart mcp-server` manually.
 
 ## Available Skills
 
