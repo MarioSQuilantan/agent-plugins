@@ -54,12 +54,14 @@ lib/features/<feature>/presentation/cubit/<form>/
   <form>_state.dart
 lib/ui/<form>/
   <form>_page.dart
-  <form>_form.dart
-  <field>_field.dart                    # used only by this screen
+  widgets/
+    widgets.dart                         # barrel exporting form and field widgets
+    <form>_form.dart
+    <field>_field.dart                  # used only by this screen
 lib/core/widgets/<field>_field.dart     # used by a second screen or widget
 ```
 
-Match existing folder names (`view/`, `screens/`) when siblings use them.
+Match existing folder names (`view/`, `screens/`) when siblings use them. Screen-only widgets still go under that screen's `widgets/` folder with a `widgets.dart` barrel.
 
 ## Controllers and local state
 

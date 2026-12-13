@@ -46,6 +46,7 @@ lib/
 │               └── cubit_name/
 └── ui/
     └── screen_name/
+        └── widgets/
 ```
 
 Create a directory only when a file is about to live there. Do not scaffold empty layers.
@@ -59,7 +60,7 @@ Create a directory only when a file is about to live there. Do not scaffold empt
 - `data/datasources`: the feature's remote or local calls through core services. Skip a second datasource when one already covers the source.
 - `data/repositories`: implementations of the domain contract.
 - `presentation/cubit/<name>`: one folder per Cubit with `<name>_cubit.dart` and `<name>_state.dart` (`sign_in/sign_in_cubit.dart` and `sign_in/sign_in_state.dart`). No event classes. A Cubit is not a screen. Do not place several Cubits as loose files under `presentation/cubit/`.
-- `ui/<screen>`: the page and the widgets only that screen uses. A page is not a feature. It may import the Cubits and entities of any feature, and it holds no business rule.
+- `ui/<screen>`: the page at the screen root (`<screen>_page.dart`). Widgets only that screen uses live under `ui/<screen>/widgets/`, with a barrel `widgets.dart` that exports them. The page imports that barrel. A page is not a feature. It may import the Cubits and entities of any feature, and it holds no business rule.
 - `app`: the root widget, which registers the theme, localizations, and `routerConfig` from `core/router/`, and the bootstrap shared by entry points. Do not put the GoRouter table in `app/`.
 - `core/config`: `AppConfig` and its per-flavor implementations (base URL, timeouts, public keys), as described in the Flutter Flavors rule.
 - `core/di`: the injection setup and the `@module` classes that register SDK instances.
@@ -108,6 +109,7 @@ Presentation calls a use case, with one exception: a Cubit may call a repository
 - Handle loading, success, and failure. Ignore a repeated submit while a request is in flight when a double submit would matter.
 - After an `await`, or inside a watch listener, return when `isClosed` is true before calling `emit`.
 - A page provides its Cubit with `BlocProvider(create: (_) => getIt<XCubit>())` and renders a view widget that receives state and callbacks. Previews and widget tests target the view. In a form, the field widgets are the views, each rebuilt by its own `BlocSelector`. A password field may be a `StatefulWidget` only to toggle visibility.
+- Keep each widget file at or under 180 lines. When creating or editing a widget that would exceed 180 lines, extract coherent child widgets into their own files under `ui/<screen>/widgets/` and export them from that folder's `widgets.dart` barrel (or into `core/widgets/` when a second page or another widget needs them). Do not grow a single `build()` with private `_build*` helpers as a substitute for separate widgets. Do not place screen-only widgets as loose files next to the page.
 - Trigger navigation, dialogs, and snackbars from a `BlocListener`, never from `build()`.
 - `StatefulWidget` and `setState` are allowed only for UI state that never leaves the widget: focus, animations, and local toggles such as showing a password. An `AnimationController` lives in that widget, never in a Cubit or its state.
 - Form field values live in the Cubit. Use `initialValue` and `onChanged`, not a `TextEditingController`, unless the Cubit must write the text (prefill for editing, clearing, autocomplete).
@@ -152,7 +154,8 @@ Use public-API barrels across `lib/`, not a barrel in every nested folder. Creat
 
 - Feature: one barrel at the feature root (`features/authentication/authentication.dart`). Export `domain/` (entities, failures, and contracts when outsiders need them) and the Cubits and states under `presentation/`. Never export `data/` (models, datasources, repository implementations) or a page. Pages live in `lib/ui/`.
 - Core: one barrel per stable area (`core/errors/errors.dart`, `core/forms/forms.dart`, `core/router/router.dart`, `core/theme/theme.dart`, and the service interface folder under `core/services/<capability>/`). Never re-export an SDK or a `*_service_impl.dart`.
-- `lib/ui/` and `app/`: no barrels unless the project already has them. Pages and the root `App` are leaves; they import feature and core public barrels (or the concrete file when no barrel exists yet).
+- Screen widgets: one barrel at `ui/<screen>/widgets/widgets.dart` that exports every widget in that folder. The page imports that barrel; do not import individual widget files from outside the folder unless a test or preview needs a single widget.
+- `lib/ui/` screen roots and `app/`: no page-level or app-level barrels unless the project already has them. Pages and the root `App` are leaves; they import feature barrels, core public barrels, and their own `widgets/widgets.dart` (or the concrete file when no barrel exists yet).
 - Prefer the public barrel when it exists. Otherwise import the concrete file. Do not add a barrel that only re-exports a single private implementation.
 
 Do not hardcode secrets, tokens, or passwords. Do not log them. Store sensitive local values through the secure storage service in `core/services/secure_storage/`, never in preferences or the database. Environment config and flavors follow the Flutter Flavors rule. Do not add an environment system as part of an unrelated change.
@@ -171,4 +174,4 @@ Do not add a base Cubit, generic repository, shared helper, or option that the c
 
 ## Done
 
-The change is done when the new feature code follows the nearest feature, state is a Cubit, business rules sit in a use case, the datasource maps exceptions to a `Failure`, infrastructure SDKs are imported only in a core service impl or a DI module (Drift also in `core/services/database/`), and dependencies come from the constructor. Tests cover the new behavior when it can fail or branch. Generated files were regenerated, not edited. The commands that ran, and any that could not run, are stated in the summary.
+The change is done when the new feature code follows the nearest feature, state is a Cubit, business rules sit in a use case, the datasource maps exceptions to a `Failure`, infrastructure SDKs are imported only in a core service impl or a DI module (Drift also in `core/services/database/`), dependencies come from the constructor, and every new or edited widget file stays at or under 180 lines (split into child widgets when it would not). Tests cover the new behavior when it can fail or branch. Generated files were regenerated, not edited. The commands that ran, and any that could not run, are stated in the summary.

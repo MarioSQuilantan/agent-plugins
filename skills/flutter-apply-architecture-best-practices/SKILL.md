@@ -25,7 +25,7 @@ Copy this checklist and complete it in order.
 - [ ] **6. Datasource.** Add the call under `data/datasources/`. Inject the core service, decode with `fromJson` or `fromRow`, and map exceptions to `Failure` with the helper in `core/errors/`. No SDK imports.
 - [ ] **7. Repository.** Implement the contract under `data/repositories/`. Map the model with `toEntity()`. Do not catch exceptions here.
 - [ ] **8. Cubit.** Add one folder per Cubit under `presentation/cubit/<name>/` with `<name>_state.dart` and `<name>_cubit.dart`. Put a `sealed` state with value equality in the state file and a `Cubit<State>` in the Cubit file. The Cubit calls the use case and emits `initial`, `loading`, success, and `failure`. Ignore a repeated submit while a request is in flight. After an `await`, and inside a watch listener, return without emitting when the Cubit is closed. Do not leave several Cubits as loose files under `presentation/cubit/`.
-- [ ] **9. UI.** Add the page under `lib/ui/<screen>/`. It may use the Cubits of any feature. Provide this screen's Cubit with `BlocProvider(create: (_) => getIt<XCubit>())` and render a view that receives state and callbacks. A widget used only by this screen stays beside the page. Move it to `core/widgets/` when a second page or another widget needs it. Render with `BlocBuilder` and trigger navigation, dialogs, and snackbars from a `BlocListener`.
+- [ ] **9. UI.** Add the page under `lib/ui/<screen>/<screen>_page.dart`. It may use the Cubits of any feature. Provide this screen's Cubit with `BlocProvider(create: (_) => getIt<XCubit>())` and render a view that receives state and callbacks. Widgets only this screen uses go under `lib/ui/<screen>/widgets/`, exported by `widgets/widgets.dart`; the page imports that barrel. Move a widget to `core/widgets/` when a second page or another widget needs it. Keep each widget file at or under 180 lines; if it would exceed that, extract child widgets into separate files in that `widgets/` folder and update the barrel, instead of private `_build*` helpers. Render with `BlocBuilder` and trigger navigation, dialogs, and snackbars from a `BlocListener`.
 - [ ] **10. Register.** Use `@LazySingleton(as: Contract)` for the repository implementation, `@lazySingleton` for the datasource, `@injectable` for use cases and screen Cubits, and `@lazySingleton` for an app-wide Cubit such as the session. Regenerate the injection config with the project's `build_runner` command. Do not edit `*.config.dart` by hand.
 - [ ] **11. Route.** Add the page to the existing GoRouter table.
 - [ ] **12. Tests.** Test the datasource with a mocked core service, and test the use case and the Cubit transitions when the behavior can fail or branch. Use the mock library already in the project; when there is none, add `mocktail` and `bloc_test` as dev dependencies. Test Cubits with `blocTest`.
@@ -51,6 +51,10 @@ lib/features/<feature>/
             ├── <name>_cubit.dart
             └── <name>_state.dart
 lib/ui/<screen>/
+├── <screen>_page.dart
+└── widgets/
+    ├── widgets.dart
+    └── <screen>_view.dart
 lib/core/forms/inputs/
 lib/core/services/<capability>/
 lib/core/widgets/
@@ -60,7 +64,7 @@ The root widget and bootstrap go in `app/`. The GoRouter table goes in `core/rou
 
 Move other feature code into `core/` only when two features already use it. A feature never imports `lib/ui/` or `core/widgets/`. Other `core/` code never imports a feature or `lib/ui/`, except `core/router/`, which may import pages and app-wide Cubits for redirects.
 
-Public-API barrels follow the Flutter Architecture rule: one feature-root barrel that exports `domain/` plus Cubits and states, core barrels per stable area (including `core/router/`), and no barrels under `lib/ui/` or `app/` unless the project already has them. Never export `data/` or a page from a feature barrel. Prefer the public barrel when it exists; otherwise import the concrete file.
+Public-API barrels follow the Flutter Architecture rule: one feature-root barrel that exports `domain/` plus Cubits and states, core barrels per stable area (including `core/router/`), a `widgets/widgets.dart` barrel under each screen that has screen-only widgets, and no page-level or app-level barrels under `lib/ui/` or `app/` unless the project already has them. Never export `data/` or a page from a feature barrel. Prefer the public barrel when it exists; otherwise import the concrete file.
 
 ## Call chain
 
@@ -404,4 +408,4 @@ class ProfilePage extends StatelessWidget {
 }
 ```
 
-`ProfileView` is a `StatelessWidget` that takes `state` and `onRetry` and renders one branch per sealed state with a `switch`. It never reads the Cubit, so previews and widget tests pump it with plain values. Any navigation runs from a `BlocListener` in the page. Neither widget calls the repository, the datasource, or a service.
+`ProfileView` lives in `lib/ui/profile/widgets/profile_view.dart` and is exported from `lib/ui/profile/widgets/widgets.dart`. It is a `StatelessWidget` that takes `state` and `onRetry` and renders one branch per sealed state with a `switch`. It never reads the Cubit, so previews and widget tests pump it with plain values. Any navigation runs from a `BlocListener` in the page. Neither widget calls the repository, the datasource, or a service.
