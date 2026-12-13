@@ -159,7 +159,7 @@
     *   Register repository implementations with @LazySingleton(as: Contract), datasources with @lazySingleton, use cases and screen Cubits with @injectable, and an app-wide Cubit such as the session with @lazySingleton. Regenerate injection config. Do not hand-edit generated files.
     *   Add the page to the existing GoRouter table.
     *   Test the datasource with a mocked core service, and the use case and Cubit transitions when the behavior can fail or branch. Use the project's mock library; when there is none, add mocktail and bloc_test as dev dependencies and test Cubits with blocTest.
-    *   Organize business code under lib/features/<feature>/{data,domain,presentation}, with presentation holding only the Cubit. Put screens in lib/ui/<screen>, every FormzInput in core/forms/inputs, and a widget used by a second page or another widget in core/widgets. Put the root widget and GoRouter table in app/, environment config in core/config, DI modules in core/di, exceptions and failures in core/errors, and every core service in its own folder under core/services/<capability> (network, secure_storage, preferences, database, and so on). A feature never imports lib/ui or core/widgets.
+    *   Organize business code under lib/features/<feature>/{data,domain,presentation}, with presentation holding only the Cubit. Put screens in lib/ui/<screen>, every FormzInput in core/forms/inputs, and a widget used by a second page or another widget in core/widgets. Put the root widget and bootstrap in app/, the GoRouter table in core/router, environment config in core/config, DI modules in core/di, exceptions and failures in core/errors, and every core service in its own folder under core/services/<capability> (network, secure_storage, preferences, database, and so on). A feature never imports lib/ui or core/widgets.
   resources:
     - https://pub.dev/documentation/flutter_bloc/latest/flutter_bloc/Cubit-class.html
     - https://pub.dev/packages/fpdart
@@ -243,7 +243,7 @@
             *   To configure your Android application to handle deep links, refer to the deep linking documentation.
 
     5.  **Router in a Clean Architecture project**:
-        *   Put the route table in `lib/app/router/app_router.dart`, registered with `@lazySingleton`. It imports pages from `lib/ui/`, not from a feature.
+        *   Put the route table in `lib/core/router/app_router.dart`, registered with `@lazySingleton`. It imports pages from `lib/ui/` and may import app-wide Cubits for redirects; it does not import feature datasources, repositories, or use cases.
         *   Redirects read an app-wide session Cubit registered as `@lazySingleton`, never a service or repository.
         *   Refresh redirects with `refreshListenable` and a small `Listenable` adapter over the Cubit stream. That adapter is the one allowed `ChangeNotifier`, because it holds no feature state.
         *   Provide the session Cubit once above `MaterialApp.router` with `BlocProvider.value`.

@@ -56,11 +56,11 @@ lib/core/services/<capability>/
 lib/core/widgets/
 ```
 
-The root widget and the GoRouter table go in `app/`. The router imports pages from `lib/ui/`. Environment config goes in `core/config/`. Injection setup and SDK modules go in `core/di/`. Exceptions, the shared failures, the exception-to-`Failure` helper, and the `Failure`-to-message extension go in `core/errors/`. Every `FormzInput` goes in `core/forms/inputs/`. Every core service goes in its own folder under `core/services/`, with the types only it uses: `NetworkService` and `SessionEvents` in `network/`, `SecureStorageService` and `StorageKeys` in `secure_storage/`, `PreferencesService` in `preferences/`, `DatabaseService` and the Drift schema in `database/`. Theme, typography, and text helpers go in `core/theme/` (`flutter-apply-responsive-text`). A widget used by a second page or by another widget goes in `core/widgets/`.
+The root widget and bootstrap go in `app/`. The GoRouter table goes in `core/router/` and imports pages from `lib/ui/`. Environment config goes in `core/config/`. Injection setup and SDK modules go in `core/di/`. Exceptions, the shared failures, the exception-to-`Failure` helper, and the `Failure`-to-message extension go in `core/errors/`. Every `FormzInput` goes in `core/forms/inputs/`. Every core service goes in its own folder under `core/services/`, with the types only it uses: `NetworkService` and `SessionEvents` in `network/`, `SecureStorageService` and `StorageKeys` in `secure_storage/`, `PreferencesService` in `preferences/`, `DatabaseService` and the Drift schema in `database/`. Theme, typography, and text helpers go in `core/theme/` (`flutter-apply-responsive-text`). A widget used by a second page or by another widget goes in `core/widgets/`.
 
-Move other feature code into `core/` only when two features already use it. A feature never imports `lib/ui/` or `core/widgets/`.
+Move other feature code into `core/` only when two features already use it. A feature never imports `lib/ui/` or `core/widgets/`. Other `core/` code never imports a feature or `lib/ui/`, except `core/router/`, which may import pages and app-wide Cubits for redirects.
 
-Public-API barrels follow the Flutter Architecture rule: one feature-root barrel that exports `domain/` plus Cubits and states, core barrels per stable area, and no barrels under `lib/ui/` or `app/` unless the project already has them. Never export `data/` or a page from a feature barrel. Prefer the public barrel when it exists; otherwise import the concrete file.
+Public-API barrels follow the Flutter Architecture rule: one feature-root barrel that exports `domain/` plus Cubits and states, core barrels per stable area (including `core/router/`), and no barrels under `lib/ui/` or `app/` unless the project already has them. Never export `data/` or a page from a feature barrel. Prefer the public barrel when it exists; otherwise import the concrete file.
 
 ## Call chain
 

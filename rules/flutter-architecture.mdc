@@ -19,12 +19,12 @@ Make the smallest change that satisfies the request. Do not refactor unrelated c
 ```text
 lib/
 ├── app/
-│   └── router/
 ├── core/
 │   ├── config/
 │   ├── di/
 │   ├── errors/
 │   ├── forms/
+│   ├── router/
 │   ├── services/
 │   │   └── capability_name/
 │   ├── theme/
@@ -60,16 +60,17 @@ Create a directory only when a file is about to live there. Do not scaffold empt
 - `data/repositories`: implementations of the domain contract.
 - `presentation/cubit/<name>`: one folder per Cubit with `<name>_cubit.dart` and `<name>_state.dart` (`sign_in/sign_in_cubit.dart` and `sign_in/sign_in_state.dart`). No event classes. A Cubit is not a screen. Do not place several Cubits as loose files under `presentation/cubit/`.
 - `ui/<screen>`: the page and the widgets only that screen uses. A page is not a feature. It may import the Cubits and entities of any feature, and it holds no business rule.
-- `app`: the root widget, which registers the theme, localizations, and router; the bootstrap shared by entry points; and, in `app/router/`, the GoRouter table and its redirects. The router imports pages from `lib/ui/`. `core/` never imports a feature. A feature never imports `lib/ui/` or `core/widgets/`.
+- `app`: the root widget, which registers the theme, localizations, and `routerConfig` from `core/router/`, and the bootstrap shared by entry points. Do not put the GoRouter table in `app/`.
 - `core/config`: `AppConfig` and its per-flavor implementations (base URL, timeouts, public keys), as described in the Flutter Flavors rule.
 - `core/di`: the injection setup and the `@module` classes that register SDK instances.
 - `core/errors`: app exceptions, the `abstract` (not `sealed`) `Failure` base so features can extend it, the shared `Failure` types, the exception-to-`Failure` helper, and the `Failure`-to-message extension.
 - `core/forms/inputs`: every `FormzInput` (`Email`, `Password`, `Phone`) and its error-message extension. An input is rarely used by only one feature, so it is never created inside a feature.
+- `core/router`: the GoRouter table, redirects, and the `Listenable` adapter over Cubit streams. It imports pages from `lib/ui/` and may import app-wide Cubits needed for redirects. It does not import feature datasources, repositories, or use cases. Other `core/` code never imports a feature or `lib/ui/`. A feature never imports `lib/ui/` or `core/widgets/`.
 - `core/services/<capability>`: every core service, one folder each (`network/`, `secure_storage/`, `preferences/`, `database/`, `analytics/`, `permissions/`). The folder holds the interface, the impl, and the types only that service uses: `SessionEvents`, which reports an expired session, in `network/`; `StorageKeys` in `secure_storage/`; `PreferenceKeys` in `preferences/`; and the Drift `AppDatabase`, its tables, and `DbTables` in `database/`. A new service always goes here; there is no `core/network/` or `core/storage/`. Only the impl knows the SDK, except Drift: `AppDatabase` and its tables also import `package:drift`.
 - `core/theme`: `ThemeData`, the text theme and its short-name extension, colors, and shared text helpers. Widgets read styles from here and never hardcode a font size, weight, or color.
 - `core/widgets`: a widget used by a second page or by another widget. It receives state and callbacks and does not import a feature. The page in `lib/ui/` connects it to the Cubit.
 
-Put code in `core/` only when two features already need it, except core services, the theme, and form inputs, which always live in `core/`. Move a widget to `core/widgets/` when a second page or another widget needs it.
+Put code in `core/` only when two features already need it, except core services, the router, the theme, and form inputs, which always live in `core/`. Move a widget to `core/widgets/` when a second page or another widget needs it.
 
 ## Infrastructure packages
 
@@ -81,7 +82,7 @@ The service interface uses app types only. SDK types (`Dio`, `Response`, `Docume
 
 Name the service after the capability (`NetworkService`, `SecureStorageService`), not the package, unless sibling services use package names. Expose only the methods the app uses. Reuse an existing service for an SDK; never write a second wrapper.
 
-Architecture and pure-Dart utility packages are imported where their layer allows them: `flutter_bloc` and `go_router` in `lib/ui/` and presentation; `formz` in `core/forms/`, presentation Cubits, and `lib/ui/`; `envied` only in `core/config/`; `auto_size_text` only in `core/theme/`; `fpdart`, `equatable`, `meta`, and `collection` in any layer; `injectable` annotations on any injectable class; `freezed_annotation` and `json_annotation` where those generators are already used.
+Architecture and pure-Dart utility packages are imported where their layer allows them: `flutter_bloc` and `go_router` in `lib/ui/`, presentation, and `core/router/`; `formz` in `core/forms/`, presentation Cubits, and `lib/ui/`; `envied` only in `core/config/`; `auto_size_text` only in `core/theme/`; `fpdart`, `equatable`, `meta`, and `collection` in any layer; `injectable` annotations on any injectable class; `freezed_annotation` and `json_annotation` where those generators are already used.
 
 ## Dependency direction
 
@@ -143,15 +144,15 @@ Regenerate the injection config with the project's existing `build_runner` comma
 
 ## Navigation, imports, and safety
 
-Use the project's GoRouter setup. Add routes beside the existing route table in `app/router/`. Do not add another navigation package. A redirect reads app-wide Cubits, not services, and refreshes through a `Listenable` adapter over the Cubit stream; that adapter is the one allowed `ChangeNotifier` because it is not feature state.
+Use the project's GoRouter setup. Add routes beside the existing route table in `core/router/`. Do not add another navigation package. A redirect reads app-wide Cubits, not services, and refreshes through a `Listenable` adapter over the Cubit stream; that adapter is the one allowed `ChangeNotifier` because it is not feature state.
 
 Match the import style of the file you are editing. Do not mix a new `package:` import style into a feature that uses relative imports, or the reverse.
 
 Use public-API barrels across `lib/`, not a barrel in every nested folder. Create a barrel when a second consumer needs it, or follow the project's existing barrel pattern.
 
 - Feature: one barrel at the feature root (`features/authentication/authentication.dart`). Export `domain/` (entities, failures, and contracts when outsiders need them) and the Cubits and states under `presentation/`. Never export `data/` (models, datasources, repository implementations) or a page. Pages live in `lib/ui/`.
-- Core: one barrel per stable area (`core/errors/errors.dart`, `core/forms/forms.dart`, `core/theme/theme.dart`, and the service interface folder under `core/services/<capability>/`). Never re-export an SDK or a `*_service_impl.dart`.
-- `lib/ui/` and `app/`: no barrels unless the project already has them. Pages and the router are leaves; they import feature and core public barrels (or the concrete file when no barrel exists yet).
+- Core: one barrel per stable area (`core/errors/errors.dart`, `core/forms/forms.dart`, `core/router/router.dart`, `core/theme/theme.dart`, and the service interface folder under `core/services/<capability>/`). Never re-export an SDK or a `*_service_impl.dart`.
+- `lib/ui/` and `app/`: no barrels unless the project already has them. Pages and the root `App` are leaves; they import feature and core public barrels (or the concrete file when no barrel exists yet).
 - Prefer the public barrel when it exists. Otherwise import the concrete file. Do not add a barrel that only re-exports a single private implementation.
 
 Do not hardcode secrets, tokens, or passwords. Do not log them. Store sensitive local values through the secure storage service in `core/services/secure_storage/`, never in preferences or the database. Environment config and flavors follow the Flutter Flavors rule. Do not add an environment system as part of an unrelated change.

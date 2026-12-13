@@ -7,7 +7,7 @@ metadata:
 ---
 # Implementing Routing and Deep Linking
 
-Follow the Flutter Architecture rule. The route table lives in `lib/app/router/`, pages live in `lib/ui/`, and `bootstrap` in `app/` is the only startup code. The section "Router in a Clean Architecture Project" is the one to follow. The `main.dart` sample below is only for a project that does not follow that rule.
+Follow the Flutter Architecture rule. The route table lives in `lib/core/router/`, pages live in `lib/ui/`, and `bootstrap` in `app/` is the only startup code. The section "Router in a Clean Architecture Project" is the one to follow. The `main.dart` sample below is only for a project that does not follow that rule.
 
 ## Contents
 - [Core Concepts](#core-concepts)
@@ -93,13 +93,13 @@ class MyApp extends StatelessWidget {
 
 In a project that follows the Flutter Architecture rule, the router is not a global in `main.dart`:
 
-- Put the route table in `lib/app/router/app_router.dart`. It imports pages from `lib/ui/`, not from a feature.
+- Put the route table in `lib/core/router/app_router.dart`. It imports pages from `lib/ui/`, not from a feature folder's `data/` or `ui` widgets. It may import app-wide Cubits needed for redirects.
 - Read auth state from an app-wide session Cubit registered as `@lazySingleton`, never from a service or repository.
 - Refresh redirects with a `Listenable` adapter over the Cubit stream. It is the one allowed `ChangeNotifier`, because it holds no feature state.
 - Provide the session Cubit once above `MaterialApp.router` with `BlocProvider.value`.
 
 ```dart
-// lib/app/router/stream_listenable.dart
+// lib/core/router/stream_listenable.dart
 class StreamListenable extends ChangeNotifier {
   StreamListenable(Stream<Object?> stream) {
     _subscription = stream.listen((_) => notifyListeners());
@@ -116,7 +116,7 @@ class StreamListenable extends ChangeNotifier {
 ```
 
 ```dart
-// lib/app/router/app_router.dart
+// lib/core/router/app_router.dart
 @lazySingleton
 class AppRouter {
   AppRouter(this._session);
