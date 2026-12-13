@@ -62,10 +62,10 @@ Apply the following conditional logic based on the type of interaction or state 
 
 ## Testing Cubit-backed UI
 
-In a project that follows the Flutter Architecture rule, feature state lives in a Cubit, not in `setState`:
+In a project that follows the Flutter Architecture rule, feature and UI control state live in a Cubit, not in `setState`:
 
-*   **Views and field widgets:** Pump them with plain values and callbacks. No Cubit, no `getIt`.
-*   **Widgets that read a Cubit (a form):** Build the real Cubit with a mocked use case, provide it with `BlocProvider.value`, and close it in `addTearDown`. Use the project's mock library, or `mocktail` when there is none.
+*   **Views and field widgets:** Pump them with plain values and callbacks. No Cubit, no `getIt`. One widget class per file under `ui/<screen>/widgets/` (or `core/widgets/`).
+*   **Widgets that read a Cubit (a form):** Build the real Cubit with a mocked use case, provide it with `BlocProvider.value`, and close it in `addTearDown`. Form Cubits live under `ui/<screen>/cubits/` (or `shared/cubits/`). Use the project's mock library, or `mocktail` when there is none.
 *   Do not resolve `getIt` or call `configureDependencies()` in a widget test.
 *   Pump with `MaterialApp(theme: appTheme)` from `core/theme/`, so text sizes and overflow match the app.
 *   `pumpAndSettle` throws "pumpAndSettle timed out" while a repeating animation runs (a loading indicator, a pulse). Use `pump(duration)` there, as in `flutter-add-animation`.
@@ -118,11 +118,11 @@ void main() {
 
 ## Examples
 
-The `TodoList` example keeps its state in `setState` only to show the `WidgetTester` API. Feature code keeps that state in a Cubit.
+The `TodoList` example keeps its state in `setState` only to show the `WidgetTester` API. Real feature and UI control code keeps that state in a Cubit under `presentation/cubit/` or `ui/<screen>/cubits/`, with one widget per file under `widgets/`.
 
 ### High-Fidelity Widget Test Implementation
 
-**Target Widget (`lib/ui/todos/todo_list.dart`):**
+**Target Widget (`lib/ui/todos/widgets/todo_list.dart` — illustrative API sample only):**
 ```dart
 import 'package:flutter/material.dart';
 
@@ -183,7 +183,7 @@ class _TodoListState extends State<TodoList> {
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/theme/app_theme.dart';
-import 'package:my_app/ui/todos/todo_list.dart';
+import 'package:my_app/ui/todos/widgets/todo_list.dart';
 
 void main() {
   testWidgets('Add and remove a todo item', (WidgetTester tester) async {

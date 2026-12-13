@@ -601,7 +601,7 @@ class TodosCubit extends Cubit<TodosState> {
 }
 ```
 
-Watching and refreshing each forward one repository call, so the Cubit calls the repository directly; put any rule in a use case. The page creates the Cubit with `getIt<TodosCubit>()..watch()..refresh()`, renders with `BlocBuilder`, and shows `refreshFailure` in a snackbar from a `BlocListener` whose `listenWhen` checks that it changed. A failure after rows have loaded, from the refresh or from a later watch emission, keeps those rows and sets `refreshFailure`. A `Left` before any rows emits `TodosFailure`. The next successful watch replaces `TodosFailure` with the cached rows.
+Watching and refreshing each forward one repository call, so the Cubit calls the repository directly; put any rule in a use case. Put this feature Cubit under `features/<feature>/presentation/cubit/todos/` (not under `ui/.../cubits/` — that folder is for forms and control state). The page in `lib/ui/todos/` creates the Cubit with `getIt<TodosCubit>()..watch()..refresh()`, renders a view from `widgets/` with `BlocBuilder`, and shows `refreshFailure` in a snackbar from a `BlocListener` on the page whose `listenWhen` checks that it changed. A failure after rows have loaded, from the refresh or from a later watch emission, keeps those rows and sets `refreshFailure`. A `Left` before any rows emits `TodosFailure`. The next successful watch replaces `TodosFailure` with the cached rows.
 
 ### Migrations
 

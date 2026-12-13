@@ -7,7 +7,7 @@ metadata:
 ---
 # Applying Responsive Text
 
-Follow the Flutter Architecture rule. Typography and text helpers live in `core/theme/`. Feature widgets use them and never hardcode a font size, weight, or color.
+Follow the Flutter Architecture rule. Typography and text helpers live in `core/theme/`. Widgets under `ui/<screen>/widgets/` or `core/widgets/` use them and never hardcode a font size, weight, or color. Keep one widget class per file.
 
 Text adapts by wrapping or truncating first. Shrinking text is the last option, never goes below a readable size, and never undoes the user's text scaling. A layout error such as "RenderFlex overflowed" is a constraint problem first: follow `flutter-fix-layout-issues`, and `flutter-build-responsive-layout` for layouts per screen size.
 

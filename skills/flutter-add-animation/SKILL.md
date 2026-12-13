@@ -7,7 +7,7 @@ metadata:
 ---
 # Adding Animations
 
-Follow the Flutter Architecture rule. Animation state is UI state that never leaves the widget, so an `AnimationController` lives in a `StatefulWidget`, never in a Cubit. The Cubit decides what to show; the widget decides how it moves.
+Follow the Flutter Architecture rule. Animation state is UI state that never leaves the widget, so an `AnimationController` lives in a `StatefulWidget`, never in a Cubit. The Cubit decides what to show; the widget decides how it moves. Put each animated widget in its own file under `ui/<screen>/widgets/` (or `core/widgets/` when shared), at or under 180 lines; do not keep control values (switches, form fields) in that `StatefulWidget` — those stay in a UI Cubit.
 
 ## Workflow
 

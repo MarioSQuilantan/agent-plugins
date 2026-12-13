@@ -50,10 +50,11 @@ Adhere to the following constraints when authoring previewable widgets, as the W
 
 ## Previews in a Cubit Project
 
-In a project that follows the Flutter Architecture rule, preview the view and field widgets, not the page:
+In a project that follows the Flutter Architecture rule, preview the view and field widgets under `ui/<screen>/widgets/` (or `core/widgets/`), not the page:
 
 - Pass plain state and no-op callbacks to the view. Do not resolve `getIt`, create a Cubit, or call a service in a preview.
-- The page provides the Cubit from `getIt` and can reach core services that use `dart:io`, which fail in the web-based previewer.
+- The page provides Cubits from `getIt` and can reach core services that use `dart:io`, which fail in the web-based previewer.
+- Preview one widget file at a time (one widget class per file).
 - Add one preview per state the view renders (loading, loaded, failure).
 - Apply the app theme from `core/theme/` with the `theme` parameter, so text sizes match the app. Add a preview with a large `textScaleFactor` for text that can overflow.
 

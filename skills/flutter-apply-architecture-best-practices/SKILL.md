@@ -70,7 +70,7 @@ The root widget and bootstrap go in `app/`. The GoRouter table goes in `core/rou
 
 Move other feature code into `core/` only when two features already use it. A feature never imports `lib/ui/`, `lib/shared/`, or `core/widgets/`. Other `core/` code never imports a feature, `lib/ui/`, or `lib/shared/`, except `core/router/`, which may import pages and app-wide Cubits for redirects.
 
-Public-API barrels follow the Flutter Architecture rule: one feature-root barrel that exports `domain/` plus feature Cubits and states, core barrels per stable area (including `core/router/`), a `widgets/widgets.dart` barrel and a `cubits/cubits.dart` barrel under each screen that has screen-only widgets or UI Cubits, `shared/cubits/cubits.dart` for shared UI Cubits, and no page-level or app-level barrels under `lib/ui/` or `app/` unless the project already has them. Never export `data/`, a page, or a UI Cubit from a feature barrel. Prefer the public barrel when it exists; otherwise import the concrete file.
+Public-API barrels follow the Flutter Architecture rule: one feature-root barrel that exports `domain/` plus feature Cubits and states, core barrels per stable area (including `core/router/` and `core/widgets/widgets.dart`), a `widgets/widgets.dart` barrel and a `cubits/cubits.dart` barrel under each screen that has screen-only widgets or UI Cubits, `shared/cubits/cubits.dart` for shared UI Cubits, and no page-level or app-level barrels under `lib/ui/` or `app/` unless the project already has them. Never export `data/`, a page, or a UI Cubit from a feature barrel. Prefer the public barrel when it exists; otherwise import the concrete file.
 
 ## Call chain
 
@@ -395,7 +395,9 @@ class ProfileCubit extends Cubit<ProfileState> {
 ```
 
 ```dart
-// lib/ui/profile/profile_page.dart
+// lib/ui/profile/profile_page.dart — only the page widget in this file
+import 'widgets/widgets.dart';
+
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
 
@@ -414,4 +416,4 @@ class ProfilePage extends StatelessWidget {
 }
 ```
 
-`ProfileView` lives in `lib/ui/profile/widgets/profile_view.dart` and is exported from `lib/ui/profile/widgets/widgets.dart`. It is a `StatelessWidget` that takes `state` and `onRetry` and renders one branch per sealed state with a `switch`. It never reads the Cubit, so previews and widget tests pump it with plain values. Any navigation runs from a `BlocListener` in the page. Neither widget calls the repository, the datasource, or a service.
+`ProfileView` lives alone in `lib/ui/profile/widgets/profile_view.dart` and is exported from `lib/ui/profile/widgets/widgets.dart`. It is a `StatelessWidget` that takes `state` and `onRetry` and renders one branch per sealed state with a `switch`. It never reads the Cubit, so previews and widget tests pump it with plain values. Any navigation, dialog, or snackbar runs from a `BlocListener` in the page, not from the view. Neither widget calls the repository, the datasource, or a service.
