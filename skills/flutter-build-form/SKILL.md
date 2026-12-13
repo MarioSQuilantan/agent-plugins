@@ -35,8 +35,8 @@ submit: SignInUseCase
 - [ ] **2. Siblings.** Read existing forms, form Cubits, and inputs. Copy their names, folders, error-text style, and state equality. Reuse `core/forms/inputs/` before creating an input.
 - [ ] **3. Inputs.** Create one `FormzInput<T, E>` per missing field with an error enum and a `validator`, in `core/forms/inputs/`. An input is rarely used by only one feature, so it is never created inside a feature. Field validation (required, format, length) lives only here.
 - [ ] **4. Error text.** Add an extension on each error enum that returns the message. When the project has localizations, the extension takes them as a parameter (`String text(AppLocalizations l10n)`) and the form widget passes `AppLocalizations.of(context)!`. An input never reads a `BuildContext`.
-- [ ] **5. State.** One class with the inputs, `FormzMixin`, a `FormzSubmissionStatus`, and the last `Failure`, with value equality. Not a sealed class and not a Freezed union. Write it with Freezed when `pubspec.yaml` already depends on `freezed`; otherwise extend `Equatable` and write `copyWith` by hand. Do not add Freezed for a form.
-- [ ] **6. Cubit.** One method per field change, plus `submit`. `submit` marks every input dirty, stops when `Formz.validate` fails, ignores a call while in progress, sets `inProgress`, runs the use case, returns if the Cubit closed while waiting, and emits `success` or `failure`.
+- [ ] **5. State.** Create `presentation/cubit/<form>/<form>_state.dart`. One class with the inputs, `FormzMixin`, a `FormzSubmissionStatus`, and the last `Failure`, with value equality. Not a sealed class and not a Freezed union. Write it with Freezed when `pubspec.yaml` already depends on `freezed`; otherwise extend `Equatable` and write `copyWith` by hand. Do not add Freezed for a form.
+- [ ] **6. Cubit.** Create `presentation/cubit/<form>/<form>_cubit.dart` beside the state file. One method per field change, plus `submit`. `submit` marks every input dirty, stops when `Formz.validate` fails, ignores a call while in progress, sets `inProgress`, runs the use case, returns if the Cubit closed while waiting, and emits `success` or `failure`.
 - [ ] **7. Page.** Provide the Cubit with `BlocProvider(create: (_) => getIt<XCubit>())` and react to `status` in a `BlocListener` (snackbar, navigation). Turn the failure into text by matching the feature's own failures first and falling back to the core `FailureMessage` extension. On a sign-in form a 401 means wrong credentials, not an expired session. A sign-in or sign-up form does not navigate on success: the session changes and the router redirect moves the user.
 - [ ] **8. Form and fields.** The form widget reads the Cubit and passes values, errors, and callbacks to field widgets. Rebuild each field with its own `BlocSelector` so a keystroke does not rebuild the whole form. A password field may be a `StatefulWidget` only to toggle visibility.
 - [ ] **9. Register.** Annotate the Cubit like its siblings, `@injectable` by default. Regenerate the injection config with the project's `build_runner` command.
@@ -49,9 +49,9 @@ When adding a field to an existing form, extend the state, the Cubit, and the fo
 
 ```text
 lib/core/forms/inputs/<field>.dart      # every FormzInput
-lib/features/<feature>/presentation/
-  cubit/<form>_cubit.dart
-  cubit/<form>_state.dart
+lib/features/<feature>/presentation/cubit/<form>/
+  <form>_cubit.dart
+  <form>_state.dart
 lib/ui/<form>/
   <form>_page.dart
   <form>_form.dart
@@ -133,6 +133,7 @@ extension EmailValidationErrorText on EmailValidationError {
 State written by hand, for a project without Freezed:
 
 ```dart
+// features/authentication/presentation/cubit/login/login_state.dart
 class LoginState extends Equatable with FormzMixin {
   const LoginState({
     this.email = const Email.pure(),
@@ -192,6 +193,7 @@ With Freezed, `copyWith` keeps `failure` unless it is passed, so field changes c
 Cubit (shown for the hand-written state):
 
 ```dart
+// features/authentication/presentation/cubit/login/login_cubit.dart
 @injectable
 class LoginCubit extends Cubit<LoginState> {
   LoginCubit(this._signInUseCase) : super(const LoginState());

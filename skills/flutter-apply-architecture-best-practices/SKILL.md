@@ -24,7 +24,7 @@ Copy this checklist and complete it in order.
 - [ ] **5. Core service.** Use the existing core service in `core/services/<capability>/` (`NetworkService`, `SecureStorageService`, `PreferencesService`, `DatabaseService`, and so on). If the package has no service yet, follow `flutter-wrap-package-service`, `flutter-use-http-package` for HTTP, or `flutter-add-local-storage` for preferences and the database.
 - [ ] **6. Datasource.** Add the call under `data/datasources/`. Inject the core service, decode with `fromJson` or `fromRow`, and map exceptions to `Failure` with the helper in `core/errors/`. No SDK imports.
 - [ ] **7. Repository.** Implement the contract under `data/repositories/`. Map the model with `toEntity()`. Do not catch exceptions here.
-- [ ] **8. Cubit.** Add a `sealed` state with value equality and a `Cubit<State>` under `presentation/cubit/`. The Cubit calls the use case and emits `initial`, `loading`, success, and `failure`. Ignore a repeated submit while a request is in flight. After an `await`, and inside a watch listener, return without emitting when the Cubit is closed.
+- [ ] **8. Cubit.** Add one folder per Cubit under `presentation/cubit/<name>/` with `<name>_state.dart` and `<name>_cubit.dart`. Put a `sealed` state with value equality in the state file and a `Cubit<State>` in the Cubit file. The Cubit calls the use case and emits `initial`, `loading`, success, and `failure`. Ignore a repeated submit while a request is in flight. After an `await`, and inside a watch listener, return without emitting when the Cubit is closed. Do not leave several Cubits as loose files under `presentation/cubit/`.
 - [ ] **9. UI.** Add the page under `lib/ui/<screen>/`. It may use the Cubits of any feature. Provide this screen's Cubit with `BlocProvider(create: (_) => getIt<XCubit>())` and render a view that receives state and callbacks. A widget used only by this screen stays beside the page. Move it to `core/widgets/` when a second page or another widget needs it. Render with `BlocBuilder` and trigger navigation, dialogs, and snackbars from a `BlocListener`.
 - [ ] **10. Register.** Use `@LazySingleton(as: Contract)` for the repository implementation, `@lazySingleton` for the datasource, `@injectable` for use cases and screen Cubits, and `@lazySingleton` for an app-wide Cubit such as the session. Regenerate the injection config with the project's `build_runner` command. Do not edit `*.config.dart` by hand.
 - [ ] **11. Route.** Add the page to the existing GoRouter table.
@@ -47,6 +47,9 @@ lib/features/<feature>/
 │   └── use_cases/
 └── presentation/
     └── cubit/
+        └── <name>/
+            ├── <name>_cubit.dart
+            └── <name>_state.dart
 lib/ui/<screen>/
 lib/core/forms/inputs/
 lib/core/services/<capability>/
@@ -56,6 +59,8 @@ lib/core/widgets/
 The root widget and the GoRouter table go in `app/`. The router imports pages from `lib/ui/`. Environment config goes in `core/config/`. Injection setup and SDK modules go in `core/di/`. Exceptions, the shared failures, the exception-to-`Failure` helper, and the `Failure`-to-message extension go in `core/errors/`. Every `FormzInput` goes in `core/forms/inputs/`. Every core service goes in its own folder under `core/services/`, with the types only it uses: `NetworkService` and `SessionEvents` in `network/`, `SecureStorageService` and `StorageKeys` in `secure_storage/`, `PreferencesService` in `preferences/`, `DatabaseService` and the Drift schema in `database/`. Theme, typography, and text helpers go in `core/theme/` (`flutter-apply-responsive-text`). A widget used by a second page or by another widget goes in `core/widgets/`.
 
 Move other feature code into `core/` only when two features already use it. A feature never imports `lib/ui/` or `core/widgets/`.
+
+Public-API barrels follow the Flutter Architecture rule: one feature-root barrel that exports `domain/` plus Cubits and states, core barrels per stable area, and no barrels under `lib/ui/` or `app/` unless the project already has them. Never export `data/` or a page from a feature barrel. Prefer the public barrel when it exists; otherwise import the concrete file.
 
 ## Call chain
 
@@ -261,9 +266,10 @@ class SignInUseCase {
 
 The sign-in screen has input fields, so its Cubit is the form Cubit in `flutter-build-form`, which calls `SignInUseCase`. It does not navigate on success: the session Cubit changes, and the router redirect in `flutter-setup-declarative-routing` moves the user.
 
-App-wide session Cubit. Watching, restoring, and signing out each forward a single repository call, so it calls the repository directly:
+App-wide session Cubit. Watching, restoring, and signing out each forward a single repository call, so it calls the repository directly. Put the state and Cubit in `presentation/cubit/session/session_state.dart` and `presentation/cubit/session/session_cubit.dart`:
 
 ```dart
+// features/authentication/presentation/cubit/session/session_state.dart
 sealed class SessionState extends Equatable {
   const SessionState();
 
@@ -283,6 +289,7 @@ class SessionAuthenticated extends SessionState {
   List<Object?> get props => [user];
 }
 
+// features/authentication/presentation/cubit/session/session_cubit.dart
 @lazySingleton
 class SessionCubit extends Cubit<SessionState> {
   SessionCubit(this._repository)
@@ -322,9 +329,10 @@ class SessionCubit extends Cubit<SessionState> {
 
 `restoreSession` keeps the user signed in across launches. It returns `null` when no token is stored; otherwise it loads the user with `fetchCurrentUser` and publishes it. `bootstrap` is async and awaits `getIt<SessionCubit>().restore()` before `runApp`, so the first redirect already sees the restored session. A failed restore leaves the user signed out but keeps the token, so an offline launch does not sign the user out; a rejected token is removed through `SessionEvents`. An expired token needs no code in pages or Cubits: `SessionEvents` reaches the repository, the session stream emits `null`, and the router redirect sends the user to `/login`.
 
-A screen that loads data or performs one action uses a sealed state. For a profile screen backed by a `GetProfileUseCase` that returns `TaskEither<Failure, User>`:
+A screen that loads data or performs one action uses a sealed state. For a profile screen backed by a `GetProfileUseCase` that returns `TaskEither<Failure, User>`, put the files in `presentation/cubit/profile/`:
 
 ```dart
+// features/<feature>/presentation/cubit/profile/profile_state.dart
 sealed class ProfileState extends Equatable {
   const ProfileState();
 
@@ -356,6 +364,7 @@ class ProfileFailure extends ProfileState {
   List<Object?> get props => [failure];
 }
 
+// features/<feature>/presentation/cubit/profile/profile_cubit.dart
 @injectable
 class ProfileCubit extends Cubit<ProfileState> {
   ProfileCubit(this._getProfileUseCase) : super(const ProfileInitial());

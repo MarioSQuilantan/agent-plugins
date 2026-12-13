@@ -43,6 +43,7 @@ lib/
 │       │   └── use_cases/
 │       └── presentation/
 │           └── cubit/
+│               └── cubit_name/
 └── ui/
     └── screen_name/
 ```
@@ -57,7 +58,7 @@ Create a directory only when a file is about to live there. Do not scaffold empt
 - `data/requests`: outbound bodies and query objects. Skip this folder when the feature sends no request-specific type.
 - `data/datasources`: the feature's remote or local calls through core services. Skip a second datasource when one already covers the source.
 - `data/repositories`: implementations of the domain contract.
-- `presentation/cubit`: `Cubit<State>` and its state. No event classes. A Cubit is not a screen.
+- `presentation/cubit/<name>`: one folder per Cubit with `<name>_cubit.dart` and `<name>_state.dart` (`sign_in/sign_in_cubit.dart` and `sign_in/sign_in_state.dart`). No event classes. A Cubit is not a screen. Do not place several Cubits as loose files under `presentation/cubit/`.
 - `ui/<screen>`: the page and the widgets only that screen uses. A page is not a feature. It may import the Cubits and entities of any feature, and it holds no business rule.
 - `app`: the root widget, which registers the theme, localizations, and router; the bootstrap shared by entry points; and, in `app/router/`, the GoRouter table and its redirects. The router imports pages from `lib/ui/`. `core/` never imports a feature. A feature never imports `lib/ui/` or `core/widgets/`.
 - `core/config`: `AppConfig` and its per-flavor implementations (base URL, timeouts, public keys), as described in the Flutter Flavors rule.
@@ -146,7 +147,12 @@ Use the project's GoRouter setup. Add routes beside the existing route table in 
 
 Match the import style of the file you are editing. Do not mix a new `package:` import style into a feature that uses relative imports, or the reverse.
 
-Do not create barrel files by default. Add one barrel per feature only when another feature imports it, or follow the project's existing barrel pattern. A feature barrel exports `domain/` only; it never exports `data/` or a page. Pages live in `lib/ui/`.
+Use public-API barrels across `lib/`, not a barrel in every nested folder. Create a barrel when a second consumer needs it, or follow the project's existing barrel pattern.
+
+- Feature: one barrel at the feature root (`features/authentication/authentication.dart`). Export `domain/` (entities, failures, and contracts when outsiders need them) and the Cubits and states under `presentation/`. Never export `data/` (models, datasources, repository implementations) or a page. Pages live in `lib/ui/`.
+- Core: one barrel per stable area (`core/errors/errors.dart`, `core/forms/forms.dart`, `core/theme/theme.dart`, and the service interface folder under `core/services/<capability>/`). Never re-export an SDK or a `*_service_impl.dart`.
+- `lib/ui/` and `app/`: no barrels unless the project already has them. Pages and the router are leaves; they import feature and core public barrels (or the concrete file when no barrel exists yet).
+- Prefer the public barrel when it exists. Otherwise import the concrete file. Do not add a barrel that only re-exports a single private implementation.
 
 Do not hardcode secrets, tokens, or passwords. Do not log them. Store sensitive local values through the secure storage service in `core/services/secure_storage/`, never in preferences or the database. Environment config and flavors follow the Flutter Flavors rule. Do not add an environment system as part of an unrelated change.
 

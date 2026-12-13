@@ -51,7 +51,7 @@ core/services/
 - Use the project's `Failure` types. Do not create a `Failure` in the service; the service throws app exceptions and the datasource maps them.
 - Datasources and Cubits never instantiate an SDK (`ImagePicker()`, `FirebaseAuth.instance`, `const FlutterSecureStorage()`).
 - Never call `GetIt.I.register*` by hand in app code.
-- Import each file directly unless the project already uses barrels.
+- Prefer the public core barrel when it exists; otherwise import the concrete interface file. Do not export `*_service_impl.dart` from a barrel.
 
 ## Example: secure storage
 
