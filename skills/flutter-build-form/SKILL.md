@@ -38,7 +38,7 @@ submit: SignInUseCase
 - [ ] **5. State.** Create `lib/ui/<form>/cubits/<form>/<form>_state.dart` (or under `lib/shared/cubits/<form>/` when shared). One class with the inputs, `FormzMixin`, a `FormzSubmissionStatus`, UI flags the form needs (such as `obscurePassword`), and the last `Failure`, with value equality. Not a sealed class and not a Freezed union. Write it with Freezed when `pubspec.yaml` already depends on `freezed`; otherwise extend `Equatable` and write `copyWith` by hand. Do not add Freezed for a form.
 - [ ] **6. Cubit.** Create `<form>_cubit.dart` beside the state file in that `cubits/` folder. One method per field change, plus methods for control flags (`toggleObscurePassword`, `selectOption`), plus `submit`. `submit` marks every input dirty, stops when `Formz.validate` fails, ignores a call while in progress, sets `inProgress`, runs the use case, returns if the Cubit closed while waiting, and emits `success` or `failure`. Export the Cubit and state from `cubits/cubits.dart`.
 - [ ] **7. Page.** Provide the Cubit with `BlocProvider(create: (_) => getIt<XCubit>())` and react to `status` in a `BlocListener` (snackbar, navigation). Turn the failure into text by matching the feature's own failures first and falling back to the core `FailureMessage` extension. On a sign-in form a 401 means wrong credentials, not an expired session. A sign-in or sign-up form does not navigate on success: the session changes and the router redirect moves the user.
-- [ ] **8. Form and fields.** Put the form and fields under `lib/ui/<form>/widgets/` and export them from `widgets/widgets.dart`. The form widget reads the Cubit and passes values, errors, and callbacks to field widgets. Rebuild each field with its own `BlocSelector` so a keystroke does not rebuild the whole form. Password visibility and other control values come from the Cubit, not from `setState`.
+- [ ] **8. Form and fields.** Put the form and fields under `lib/ui/<form>/widgets/` and export them from `widgets/widgets.dart`. One widget class per file: the page alone in `<form>_page.dart`, and each of `<form>_form.dart`, `<field>_field.dart`, etc. in its own file. The form widget reads the Cubit and passes values, errors, and callbacks to field widgets. Rebuild each field with its own `BlocSelector` so a keystroke does not rebuild the whole form. Password visibility and other control values come from the Cubit, not from `setState`.
 - [ ] **9. Register.** Annotate the Cubit like its siblings, `@injectable` by default. Regenerate the injection config with the project's `build_runner` command.
 - [ ] **10. Tests.** Test each input's `validator`, the Cubit transitions with `blocTest` (invalid submit, in progress, success, failure), and the field widgets with plain values. Mock the use case with the project's mock library, or `mocktail` when there is none, and register a fallback value for its params type.
 - [ ] **11. Checks.** Run the formatter and `dart analyze` on the touched files. Report which commands ran.
@@ -243,9 +243,10 @@ class LoginCubit extends Cubit<LoginState> {
 }
 ```
 
-Page, form, and fields:
+Page, form, and fields (each class below is its own file under `lib/ui/login/`; do not put them in one file):
 
 ```dart
+// lib/ui/login/login_page.dart
 class LoginPage extends StatelessWidget {
   const LoginPage({super.key});
 
@@ -275,6 +276,7 @@ class LoginPage extends StatelessWidget {
       };
 }
 
+// lib/ui/login/widgets/login_form.dart
 class LoginForm extends StatelessWidget {
   const LoginForm({super.key});
 
@@ -317,6 +319,7 @@ class LoginForm extends StatelessWidget {
   }
 }
 
+// lib/ui/login/widgets/email_field.dart
 class EmailField extends StatelessWidget {
   const EmailField({super.key, required this.onChanged, this.errorText});
 
@@ -334,6 +337,7 @@ class EmailField extends StatelessWidget {
   }
 }
 
+// lib/ui/login/widgets/password_field.dart
 class PasswordField extends StatelessWidget {
   const PasswordField({
     super.key,
