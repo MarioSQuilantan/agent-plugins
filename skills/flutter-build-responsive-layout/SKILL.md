@@ -7,6 +7,8 @@ metadata:
 ---
 # Implementing Adaptive Layouts
 
+Follow the Flutter Architecture rule when the project uses it: one widget per file under `ui/<screen>/widgets/` or `core/widgets/`, max 180 lines, barrels for screen widgets.
+
 ## Contents
 - [Space Measurement Guidelines](#space-measurement-guidelines)
 - [Widget Sizing and Constraints](#widget-sizing-and-constraints)
@@ -69,7 +71,10 @@ Follow this workflow to prevent UI elements from stretching unnaturally on large
 ### Adaptive Layout using LayoutBuilder
 Demonstrates switching between a mobile and desktop layout based on available width.
 
+In a project that follows the Flutter Architecture rule, keep one widget class per file under `ui/<screen>/widgets/` (or `core/widgets/`). Do not use private `_build*` helpers as a substitute for child widgets.
+
 ```dart
+// e.g. lib/ui/home/widgets/adaptive_layout.dart
 import 'package:flutter/material.dart';
 
 const double largeScreenMinWidth = 600.0;
@@ -82,26 +87,17 @@ class AdaptiveLayout extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth > largeScreenMinWidth) {
-          return _buildLargeScreenLayout();
-        } else {
-          return _buildSmallScreenLayout();
+          return const Row(
+            children: [
+              SizedBox(width: 250, child: Placeholder()),
+              VerticalDivider(width: 1),
+              Expanded(child: Placeholder()),
+            ],
+          );
         }
+        return const Placeholder();
       },
     );
-  }
-
-  Widget _buildLargeScreenLayout() {
-    return Row(
-      children: [
-        const SizedBox(width: 250, child: Placeholder()),
-        const VerticalDivider(width: 1),
-        const Expanded(child: Placeholder()),
-      ],
-    );
-  }
-
-  Widget _buildSmallScreenLayout() {
-    return const Placeholder();
   }
 }
 ```
