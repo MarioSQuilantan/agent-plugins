@@ -106,6 +106,7 @@ class AdaptiveLayout extends StatelessWidget {
 Demonstrates preventing a widget from consuming all horizontal space.
 
 ```dart
+// e.g. lib/ui/home/widgets/constrained_content.dart
 import 'package:flutter/material.dart';
 
 class ConstrainedContent extends StatelessWidget {

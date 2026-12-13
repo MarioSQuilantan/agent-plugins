@@ -7,6 +7,8 @@ metadata:
 ---
 # Previewing Flutter Widgets
 
+Follow the Flutter Architecture rule when the project uses it: preview widgets from `ui/<screen>/widgets/` or `core/widgets/` (one class per file), not pages that call `getIt`.
+
 ## Contents
 - [Preview Guidelines](#preview-guidelines)
 - [Preview Parameters](#preview-parameters)

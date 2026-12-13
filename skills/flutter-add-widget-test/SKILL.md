@@ -7,6 +7,8 @@ metadata:
 ---
 # Writing Flutter Widget Tests
 
+Follow the Flutter Architecture rule when the project uses it: test one widget file at a time under `ui/<screen>/widgets/` or `core/widgets/`, pump views with plain values, and keep form/control state in Cubits under `ui/<screen>/cubits/` or `shared/cubits/`.
+
 ## Contents
 - [Setup & Configuration](#setup--configuration)
 - [Core Components](#core-components)
@@ -118,102 +120,64 @@ void main() {
 
 ## Examples
 
-The `TodoList` example keeps its state in `setState` only to show the `WidgetTester` API. Real feature and UI control code keeps that state in a Cubit under `presentation/cubit/` or `ui/<screen>/cubits/`, with one widget per file under `widgets/`.
+Pump views with plain values and callbacks. List mutations and form values live in a Cubit under `presentation/cubit/` or `ui/<screen>/cubits/`; the widget under test stays a single `StatelessWidget` in `widgets/`.
 
 ### High-Fidelity Widget Test Implementation
 
-**Target Widget (`lib/ui/todos/widgets/todo_list.dart` — illustrative API sample only):**
+**Target Widget (`lib/ui/todos/widgets/todo_tile.dart`):**
 ```dart
 import 'package:flutter/material.dart';
 
-class TodoList extends StatefulWidget {
-  const TodoList({super.key});
+class TodoTile extends StatelessWidget {
+  const TodoTile({
+    super.key,
+    required this.title,
+    required this.onDismissed,
+  });
 
-  @override
-  State<TodoList> createState() => _TodoListState();
-}
-
-class _TodoListState extends State<TodoList> {
-  final todos = <String>[];
-  final controller = TextEditingController();
-
-  @override
-  void dispose() {
-    controller.dispose();
-    super.dispose();
-  }
+  final String title;
+  final VoidCallback onDismissed;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Column(
-        children: [
-          TextField(controller: controller),
-          Expanded(
-            child: ListView.builder(
-              itemCount: todos.length,
-              itemBuilder: (context, index) {
-                final todo = todos[index];
-                return Dismissible(
-                  key: Key('$todo$index'),
-                  onDismissed: (_) => setState(() => todos.removeAt(index)),
-                  child: ListTile(title: Text(todo)),
-                );
-              },
-            ),
-          ),
-        ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          setState(() {
-            todos.add(controller.text);
-            controller.clear();
-          });
-        },
-        child: const Icon(Icons.add),
-      ),
+    return Dismissible(
+      key: Key(title),
+      onDismissed: (_) => onDismissed(),
+      child: ListTile(title: Text(title)),
     );
   }
 }
 ```
 
-**Test Implementation (`test/todo_list_test.dart`):**
+**Test Implementation (`test/todo_tile_test.dart`):**
 ```dart
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:my_app/core/theme/app_theme.dart';
-import 'package:my_app/ui/todos/widgets/todo_list.dart';
+import 'package:my_app/ui/todos/widgets/todo_tile.dart';
 
 void main() {
-  testWidgets('Add and remove a todo item', (WidgetTester tester) async {
+  testWidgets('calls onDismissed when swiped', (WidgetTester tester) async {
+    var dismissed = false;
+
     await tester.pumpWidget(
-      MaterialApp(theme: appTheme, home: const TodoList()),
+      MaterialApp(
+        theme: appTheme,
+        home: Scaffold(
+          body: TodoTile(
+            title: 'Buy groceries',
+            onDismissed: () => dismissed = true,
+          ),
+        ),
+      ),
     );
 
-    // 2. Verify initial state
-    expect(find.byType(ListTile), findsNothing);
-
-    // 3. Enter text into the TextField
-    await tester.enterText(find.byType(TextField), 'Buy groceries');
-
-    // 4. Tap the add button
-    await tester.tap(find.byType(FloatingActionButton));
-
-    // 5. Rebuild the widget to reflect the new state
-    await tester.pump();
-
-    // 6. Verify the item was added
     expect(find.text('Buy groceries'), findsOneWidget);
 
-    // 7. Swipe the item to dismiss it
     await tester.drag(find.byType(Dismissible), const Offset(500, 0));
-
-    // 8. Build the widget until the dismiss animation ends
     await tester.pumpAndSettle();
 
-    // 9. Verify the item was removed
-    expect(find.text('Buy groceries'), findsNothing);
+    expect(dismissed, isTrue);
   });
 }
 ```

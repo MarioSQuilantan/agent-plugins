@@ -7,7 +7,7 @@ metadata:
 ---
 # JSON Models in the Data Layer
 
-Put `fromJson` and `toJson` on a class in `features/<feature>/data/models/`. The domain entity in `domain/entities/` has no JSON methods and does not import `dart:convert`. Connect them with `toEntity()`.
+Follow the Flutter Architecture rule. Put `fromJson` and `toJson` on a class in `features/<feature>/data/models/`. The domain entity in `domain/entities/` has no JSON methods and does not import `dart:convert`. Connect them with `toEntity()`.
 
 Use manual mapping. Do not add `json_serializable` or Freezed for this task unless the feature already uses that generator.
 

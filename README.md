@@ -116,8 +116,9 @@ dependencies.
 Create app/app.dart (App with MaterialApp.router and theme: appTheme),
 app/bootstrap.dart, main.dart, configureDependencies in core/di/, the Failure
 base with mapToFailure and FailureMessage in core/errors/, appTheme in
-core/theme/, the GoRouter table in core/router/, and a HomePage in lib/ui/home.
-Use one environment and no flavors.
+core/theme/, the GoRouter table in core/router/, and lib/ui/home/home_page.dart
+(only the page widget in that file; add widgets/ with a barrel when the home
+UI needs child widgets). Use one environment and no flavors.
 
 Do not create empty folders or a sample feature. Run build_runner and
 dart analyze, and leave the app compiling.

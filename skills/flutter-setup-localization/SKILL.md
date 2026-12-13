@@ -7,6 +7,8 @@ metadata:
 ---
 # Internationalizing Flutter Applications
 
+Follow the Flutter Architecture rule when the project uses it: wire delegates in `app/`, keep widgets that read `AppLocalizations` as one class per file under `ui/<screen>/widgets/` or `core/widgets/`.
+
 ## Contents
 - [Core Concepts](#core-concepts)
 - [Setup Workflow](#setup-workflow)
@@ -174,7 +176,11 @@ use-escaping: true
 ```
 
 ### Complete Widget Implementation
+
+In a project that follows the Flutter Architecture rule, keep this as the only widget in its file under `ui/<screen>/widgets/` or `core/widgets/`, and export it from that folder's barrel.
+
 ```dart
+// e.g. lib/core/widgets/greeting_widget.dart
 import 'package:flutter/material.dart';
 import 'package:my_app/l10n/app_localizations.dart';
 

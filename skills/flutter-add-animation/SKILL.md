@@ -62,9 +62,10 @@ AnimatedSwitcher(
 )
 ```
 
-One-shot animation when a value changes, without reading a Cubit:
+One-shot animation when a value changes, without reading a Cubit (one widget per file):
 
 ```dart
+// lib/ui/<screen>/widgets/shake_on_failure.dart
 class ShakeOnFailure extends StatefulWidget {
   const ShakeOnFailure({super.key, required this.failure, required this.child});
 
@@ -112,9 +113,10 @@ class _ShakeOnFailureState extends State<ShakeOnFailure>
 }
 ```
 
-Repeating animation that stops under reduced motion:
+Repeating animation that stops under reduced motion (full widget in `pulsing_dot.dart`):
 
 ```dart
+// lib/core/widgets/pulsing_dot.dart — State shown; keep PulsingDot in this same file only
 class _PulsingDotState extends State<PulsingDot>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller =
@@ -155,9 +157,10 @@ class _PulsingDotState extends State<PulsingDot>
 
 `_controller.value = 0.5` stops the repeat and shows the dot at its resting size.
 
-Staggered items, with each interval built once:
+Staggered items, with each interval built once (full widget in `staggered_list.dart`):
 
 ```dart
+// lib/ui/<screen>/widgets/staggered_list.dart — State shown; keep StaggeredList in this same file only
 class _StaggeredListState extends State<StaggeredList>
     with SingleTickerProviderStateMixin {
   static const _maxStaggered = 8;

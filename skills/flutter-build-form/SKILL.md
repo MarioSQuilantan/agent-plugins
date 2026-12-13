@@ -66,7 +66,7 @@ lib/core/widgets/
   <field>_field.dart                    # used by a second screen or widget
 ```
 
-Match existing folder names (`view/`, `screens/`) when siblings use them. Screen-only widgets still go under that screen's `widgets/` folder with a `widgets.dart` barrel. Form and control Cubits go under `cubits/`, never under `features/.../presentation/cubit/`. Shared field widgets export through `core/widgets/widgets.dart`.
+New screens always use `widgets/` and `cubits/` with their barrels. Do not add loose widgets beside the page or under `view/` / `screens/`. When editing a legacy screen that used another layout, put new widgets and Cubits under `widgets/` and `cubits/` rather than growing the old layout. Form and control Cubits never go under `features/.../presentation/cubit/`. Shared field widgets export through `core/widgets/widgets.dart`.
 
 ## Controllers and local state
 

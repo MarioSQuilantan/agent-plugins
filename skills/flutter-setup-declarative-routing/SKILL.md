@@ -272,7 +272,7 @@ Use `StatefulShellRoute` to implement persistent UI shells (like a bottom naviga
 // The shell page lives in lib/ui/shell/ (one widget per file; children under widgets/).
 StatefulShellRoute.indexedStack(
       builder: (context, state, navigationShell) {
-        return ScaffoldWithNavBar(navigationShell: navigationShell);
+        return ShellPage(navigationShell: navigationShell);
       },
       branches: [
         StatefulShellBranch(
@@ -298,12 +298,12 @@ StatefulShellRoute.indexedStack(
 ## Examples
 
 ### High-Fidelity Shell Widget Implementation
-Implement the UI shell that consumes the `StatefulNavigationShell` to handle branch switching. Put it in `lib/ui/shell/shell_page.dart` (or the project's shell folder name). One widget class per file; extract further UI into `lib/ui/shell/widgets/` with a `widgets.dart` barrel when the shell grows.
+Implement the UI shell that consumes the `StatefulNavigationShell` to handle branch switching. Put `ShellPage` alone in `lib/ui/shell/shell_page.dart`. One widget class per file; extract further UI into `lib/ui/shell/widgets/` with a `widgets.dart` barrel when the shell grows.
 
 ```dart
 // lib/ui/shell/shell_page.dart
-class ScaffoldWithNavBar extends StatelessWidget {
-  const ScaffoldWithNavBar({
+class ShellPage extends StatelessWidget {
+  const ShellPage({
     required this.navigationShell,
     super.key,
   });

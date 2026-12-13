@@ -7,6 +7,8 @@ metadata:
 ---
 # Resolving Flutter Layout Errors
 
+Follow the Flutter Architecture rule when the project uses it: fix layout inside the existing widget file, keep one widget class per file under `ui/<screen>/widgets/` or `core/widgets/`, and do not invent private sibling widgets or `_build*` helpers to paper over overflows.
+
 ## Contents
 - [Constraint Violation Diagnostics](#constraint-violation-diagnostics)
 - [Layout Error Resolution Workflow](#layout-error-resolution-workflow)

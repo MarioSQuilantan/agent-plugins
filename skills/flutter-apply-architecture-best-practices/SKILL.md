@@ -61,9 +61,13 @@ lib/ui/<screen>/
     ├── widgets.dart
     └── <screen>_view.dart
 lib/shared/cubits/
+├── cubits.dart
+└── <name>/
 lib/core/forms/inputs/
 lib/core/services/<capability>/
 lib/core/widgets/
+├── widgets.dart
+└── <shared_widget>.dart
 ```
 
 The root widget and bootstrap go in `app/`. The GoRouter table goes in `core/router/` and imports pages from `lib/ui/`. Environment config goes in `core/config/`. Injection setup and SDK modules go in `core/di/`. Exceptions, the shared failures, the exception-to-`Failure` helper, and the `Failure`-to-message extension go in `core/errors/`. Every `FormzInput` goes in `core/forms/inputs/`. Every core service goes in its own folder under `core/services/`, with the types only it uses: `NetworkService` and `SessionEvents` in `network/`, `SecureStorageService` and `StorageKeys` in `secure_storage/`, `PreferencesService` in `preferences/`, `DatabaseService` and the Drift schema in `database/`. Theme, typography, and text helpers go in `core/theme/` (`flutter-apply-responsive-text`). A widget used by a second page or by another widget goes in `core/widgets/`.

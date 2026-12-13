@@ -7,6 +7,8 @@ metadata:
 ---
 # Implementing Flutter Integration Tests
 
+Follow the Flutter Architecture rule when the project uses it: pages live under `lib/ui/<screen>/<screen>_page.dart`, child widgets under `widgets/`, and UI Cubits under `cubits/` or `shared/cubits/`. Assert pages and flows; do not require `getIt` inside widgets under test beyond `configureDependencies` at app start.
+
 ## Contents
 - [Project Setup and Dependencies](#project-setup-and-dependencies)
 - [Interactive Exploration via MCP](#interactive-exploration-via-mcp)

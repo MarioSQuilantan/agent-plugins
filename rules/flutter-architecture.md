@@ -160,7 +160,7 @@ Use the project's GoRouter setup. Add routes beside the existing route table in 
 
 Match the import style of the file you are editing. Do not mix a new `package:` import style into a feature that uses relative imports, or the reverse.
 
-Use public-API barrels across `lib/`, not a barrel in every nested folder. Create a barrel when a second consumer needs it, or follow the project's existing barrel pattern.
+Use public-API barrels across `lib/`, not a barrel in every nested folder. Always create the barrels listed below when that folder exists (`widgets/widgets.dart`, `cubits/cubits.dart`, feature root, core areas). For any other folder, create a barrel when a second consumer needs it, or follow the project's existing barrel pattern.
 
 - Feature: one barrel at the feature root (`features/authentication/authentication.dart`). Export `domain/` (entities, failures, and contracts when outsiders need them) and the feature Cubits and states under `presentation/`. Never export `data/` (models, datasources, repository implementations), a page, or a UI Cubit. Pages and UI Cubits live in `lib/ui/` or `lib/shared/`.
 - Core: one barrel per stable area (`core/errors/errors.dart`, `core/forms/forms.dart`, `core/router/router.dart`, `core/theme/theme.dart`, `core/widgets/widgets.dart`, and the service interface folder under `core/services/<capability>/`). Never re-export an SDK or a `*_service_impl.dart`.
