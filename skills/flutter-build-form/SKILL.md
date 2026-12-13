@@ -7,9 +7,9 @@ metadata:
 ---
 # Building a Form
 
-Follow the Flutter Architecture rule. This skill covers the form Cubit in the feature and the form UI in `lib/ui/`. If the submit needs a use case, repository, or datasource that does not exist, ask before creating it, then follow `flutter-apply-architecture-best-practices`.
+Follow the Flutter Architecture rule. This skill covers the form Cubit under `lib/ui/<form>/cubits/` (or `lib/shared/cubits/` when a second page needs it) and the form widgets under `lib/ui/<form>/widgets/`. If the submit needs a use case, repository, or datasource that does not exist, ask before creating it, then follow `flutter-apply-architecture-best-practices`.
 
-Field values and errors live in the Cubit. Widgets render state and forward input. Do not keep field values in a `StatefulWidget` or a `TextEditingController`, and do not call a use case or repository from a widget.
+Field values, errors, and control flags (password obscured, selected radio, switch values) live in the Cubit. Widgets render state and forward input. Do not keep those values in a `StatefulWidget` or a `TextEditingController`, and do not call a use case or repository from a widget.
 
 ## Input
 
@@ -35,10 +35,10 @@ submit: SignInUseCase
 - [ ] **2. Siblings.** Read existing forms, form Cubits, and inputs. Copy their names, folders, error-text style, and state equality. Reuse `core/forms/inputs/` before creating an input.
 - [ ] **3. Inputs.** Create one `FormzInput<T, E>` per missing field with an error enum and a `validator`, in `core/forms/inputs/`. An input is rarely used by only one feature, so it is never created inside a feature. Field validation (required, format, length) lives only here.
 - [ ] **4. Error text.** Add an extension on each error enum that returns the message. When the project has localizations, the extension takes them as a parameter (`String text(AppLocalizations l10n)`) and the form widget passes `AppLocalizations.of(context)!`. An input never reads a `BuildContext`.
-- [ ] **5. State.** Create `presentation/cubit/<form>/<form>_state.dart`. One class with the inputs, `FormzMixin`, a `FormzSubmissionStatus`, and the last `Failure`, with value equality. Not a sealed class and not a Freezed union. Write it with Freezed when `pubspec.yaml` already depends on `freezed`; otherwise extend `Equatable` and write `copyWith` by hand. Do not add Freezed for a form.
-- [ ] **6. Cubit.** Create `presentation/cubit/<form>/<form>_cubit.dart` beside the state file. One method per field change, plus `submit`. `submit` marks every input dirty, stops when `Formz.validate` fails, ignores a call while in progress, sets `inProgress`, runs the use case, returns if the Cubit closed while waiting, and emits `success` or `failure`.
+- [ ] **5. State.** Create `lib/ui/<form>/cubits/<form>/<form>_state.dart` (or under `lib/shared/cubits/<form>/` when shared). One class with the inputs, `FormzMixin`, a `FormzSubmissionStatus`, UI flags the form needs (such as `obscurePassword`), and the last `Failure`, with value equality. Not a sealed class and not a Freezed union. Write it with Freezed when `pubspec.yaml` already depends on `freezed`; otherwise extend `Equatable` and write `copyWith` by hand. Do not add Freezed for a form.
+- [ ] **6. Cubit.** Create `<form>_cubit.dart` beside the state file in that `cubits/` folder. One method per field change, plus methods for control flags (`toggleObscurePassword`, `selectOption`), plus `submit`. `submit` marks every input dirty, stops when `Formz.validate` fails, ignores a call while in progress, sets `inProgress`, runs the use case, returns if the Cubit closed while waiting, and emits `success` or `failure`. Export the Cubit and state from `cubits/cubits.dart`.
 - [ ] **7. Page.** Provide the Cubit with `BlocProvider(create: (_) => getIt<XCubit>())` and react to `status` in a `BlocListener` (snackbar, navigation). Turn the failure into text by matching the feature's own failures first and falling back to the core `FailureMessage` extension. On a sign-in form a 401 means wrong credentials, not an expired session. A sign-in or sign-up form does not navigate on success: the session changes and the router redirect moves the user.
-- [ ] **8. Form and fields.** The form widget reads the Cubit and passes values, errors, and callbacks to field widgets. Rebuild each field with its own `BlocSelector` so a keystroke does not rebuild the whole form. A password field may be a `StatefulWidget` only to toggle visibility.
+- [ ] **8. Form and fields.** Put the form and fields under `lib/ui/<form>/widgets/` and export them from `widgets/widgets.dart`. The form widget reads the Cubit and passes values, errors, and callbacks to field widgets. Rebuild each field with its own `BlocSelector` so a keystroke does not rebuild the whole form. Password visibility and other control values come from the Cubit, not from `setState`.
 - [ ] **9. Register.** Annotate the Cubit like its siblings, `@injectable` by default. Regenerate the injection config with the project's `build_runner` command.
 - [ ] **10. Tests.** Test each input's `validator`, the Cubit transitions with `blocTest` (invalid submit, in progress, success, failure), and the field widgets with plain values. Mock the use case with the project's mock library, or `mocktail` when there is none, and register a fallback value for its params type.
 - [ ] **11. Checks.** Run the formatter and `dart analyze` on the touched files. Report which commands ran.
@@ -49,25 +49,28 @@ When adding a field to an existing form, extend the state, the Cubit, and the fo
 
 ```text
 lib/core/forms/inputs/<field>.dart      # every FormzInput
-lib/features/<feature>/presentation/cubit/<form>/
-  <form>_cubit.dart
-  <form>_state.dart
 lib/ui/<form>/
   <form>_page.dart
+  cubits/
+    cubits.dart                          # barrel exporting form Cubits and states
+    <form>/
+      <form>_cubit.dart
+      <form>_state.dart
   widgets/
     widgets.dart                         # barrel exporting form and field widgets
     <form>_form.dart
     <field>_field.dart                  # used only by this screen
+lib/shared/cubits/<form>/                # form Cubit used by a second page
 lib/core/widgets/<field>_field.dart     # used by a second screen or widget
 ```
 
-Match existing folder names (`view/`, `screens/`) when siblings use them. Screen-only widgets still go under that screen's `widgets/` folder with a `widgets.dart` barrel.
+Match existing folder names (`view/`, `screens/`) when siblings use them. Screen-only widgets still go under that screen's `widgets/` folder with a `widgets.dart` barrel. Form and control Cubits go under `cubits/`, never under `features/.../presentation/cubit/`.
 
 ## Controllers and local state
 
 - Use `initialValue` and `onChanged` by default.
 - Use a `TextEditingController` only when the Cubit must write the text: prefilling an edit form after a load, clearing the form, or autocomplete. The field widget owns the controller and updates it from a `BlocListener` when the Cubit value differs from `controller.text`.
-- A `StatefulWidget` with `setState` is allowed for state that never leaves the field, such as toggling password visibility.
+- Do not use `setState` for password visibility, switches, radios, or other control values; put them in the Cubit state.
 
 ## Example: login
 
@@ -135,17 +138,19 @@ extension EmailValidationErrorText on EmailValidationError {
 State written by hand, for a project without Freezed:
 
 ```dart
-// features/authentication/presentation/cubit/login/login_state.dart
+// lib/ui/login/cubits/login/login_state.dart
 class LoginState extends Equatable with FormzMixin {
   const LoginState({
     this.email = const Email.pure(),
     this.password = const Password.pure(),
+    this.obscurePassword = true,
     this.status = FormzSubmissionStatus.initial,
     this.failure,
   });
 
   final Email email;
   final Password password;
+  final bool obscurePassword;
   final FormzSubmissionStatus status;
   final Failure? failure;
 
@@ -153,18 +158,21 @@ class LoginState extends Equatable with FormzMixin {
   List<FormzInput<dynamic, dynamic>> get inputs => [email, password];
 
   @override
-  List<Object?> get props => [email, password, status, failure];
+  List<Object?> get props =>
+      [email, password, obscurePassword, status, failure];
 
   // `failure` is not carried over: every copy clears it unless a new one is passed.
   LoginState copyWith({
     Email? email,
     Password? password,
+    bool? obscurePassword,
     FormzSubmissionStatus? status,
     Failure? failure,
   }) =>
       LoginState(
         email: email ?? this.email,
         password: password ?? this.password,
+        obscurePassword: obscurePassword ?? this.obscurePassword,
         status: status ?? this.status,
         failure: failure,
       );
@@ -181,6 +189,7 @@ abstract class LoginState with _$LoginState, FormzMixin {
   const factory LoginState({
     @Default(Email.pure()) Email email,
     @Default(Password.pure()) Password password,
+    @Default(true) bool obscurePassword,
     @Default(FormzSubmissionStatus.initial) FormzSubmissionStatus status,
     Failure? failure,
   }) = _LoginState;
@@ -195,7 +204,7 @@ With Freezed, `copyWith` keeps `failure` unless it is passed, so field changes c
 Cubit (shown for the hand-written state):
 
 ```dart
-// features/authentication/presentation/cubit/login/login_cubit.dart
+// lib/ui/login/cubits/login/login_cubit.dart
 @injectable
 class LoginCubit extends Cubit<LoginState> {
   LoginCubit(this._signInUseCase) : super(const LoginState());
@@ -207,6 +216,9 @@ class LoginCubit extends Cubit<LoginState> {
 
   void passwordChanged(String value) =>
       emit(state.copyWith(password: Password.dirty(value)));
+
+  void toggleObscurePassword() =>
+      emit(state.copyWith(obscurePassword: !state.obscurePassword));
 
   Future<void> submit() async {
     if (state.status.isInProgress) return;
@@ -278,11 +290,14 @@ class LoginForm extends StatelessWidget {
             onChanged: cubit.emailChanged,
           ),
         ),
-        BlocSelector<LoginCubit, LoginState, Password>(
-          selector: (state) => state.password,
-          builder: (context, password) => PasswordField(
-            errorText: password.displayError?.text,
+        BlocSelector<LoginCubit, LoginState, ({Password password, bool obscure})>(
+          selector: (state) =>
+              (password: state.password, obscure: state.obscurePassword),
+          builder: (context, field) => PasswordField(
+            obscureText: field.obscure,
+            errorText: field.password.displayError?.text,
             onChanged: cubit.passwordChanged,
+            onToggleObscure: cubit.toggleObscurePassword,
           ),
         ),
         BlocSelector<LoginCubit, LoginState, FormzSubmissionStatus>(
@@ -319,33 +334,34 @@ class EmailField extends StatelessWidget {
   }
 }
 
-class PasswordField extends StatefulWidget {
-  const PasswordField({super.key, required this.onChanged, this.errorText});
+class PasswordField extends StatelessWidget {
+  const PasswordField({
+    super.key,
+    required this.onChanged,
+    required this.onToggleObscure,
+    required this.obscureText,
+    this.errorText,
+  });
 
   final ValueChanged<String> onChanged;
+  final VoidCallback onToggleObscure;
+  final bool obscureText;
   final String? errorText;
-
-  @override
-  State<PasswordField> createState() => _PasswordFieldState();
-}
-
-class _PasswordFieldState extends State<PasswordField> {
-  bool _obscured = true;
 
   @override
   Widget build(BuildContext context) {
     return TextFormField(
-      obscureText: _obscured,
+      obscureText: obscureText,
       autofillHints: const [AutofillHints.password],
       decoration: InputDecoration(
         labelText: 'Password',
-        errorText: widget.errorText,
+        errorText: errorText,
         suffixIcon: IconButton(
-          icon: Icon(_obscured ? Icons.visibility : Icons.visibility_off),
-          onPressed: () => setState(() => _obscured = !_obscured),
+          icon: Icon(obscureText ? Icons.visibility : Icons.visibility_off),
+          onPressed: onToggleObscure,
         ),
       ),
-      onChanged: widget.onChanged,
+      onChanged: onChanged,
     );
   }
 }
@@ -393,4 +409,4 @@ void main() {
 
 After a successful sign-in, `SignInUseCase` saves the session, `SessionCubit` emits `SessionAuthenticated`, and the router redirect leaves `/login`. A form that does not change the session, such as editing a profile, navigates from its `BlocListener` on success.
 
-`PasswordField` is stateful only for the visibility toggle. Its value still lives in the Cubit. Widget tests and previews target `EmailField` and `PasswordField` with plain values, and `LoginForm` with `BlocProvider.value` and a Cubit built from a mocked use case.
+`PasswordField` stays a `StatelessWidget`; visibility lives in `LoginState.obscurePassword`. Widget tests and previews target `EmailField` and `PasswordField` with plain values, and `LoginForm` with `BlocProvider.value` and a Cubit built from a mocked use case.

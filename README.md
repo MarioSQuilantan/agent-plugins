@@ -1,6 +1,6 @@
 # Flutter Clean Architecture
 
-Plugin for Cursor, Claude, and Codex. It teaches an agent to build feature-first Flutter apps: Cubit, use cases, FpDart `Either` and `TaskEither`, `get_it` with `injectable`, GoRouter, formz, and envied flavors. Screens live in `lib/ui/`. Shared widgets live in `core/widgets/`. Every `FormzInput` lives in `core/forms/inputs/`. Infrastructure SDKs stay behind core services.
+Plugin for Cursor, Claude, and Codex. It teaches an agent to build feature-first Flutter apps: Cubit, use cases, FpDart `Either` and `TaskEither`, `get_it` with `injectable`, GoRouter, formz, and envied flavors. Screens live in `lib/ui/`. UI Cubits (forms, switches, radios) live under `ui/<page>/cubits/` or `shared/cubits/`. Shared widgets live in `core/widgets/`. Every `FormzInput` lives in `core/forms/inputs/`. Infrastructure SDKs stay behind core services.
 
 Fork of [flutter/agent-plugins](https://github.com/flutter/agent-plugins), maintained by [MarioSQuilantan](https://github.com/MarioSQuilantan/agent-plugins). The rules are `flutter-architecture`, `flutter-flavors`, and `flutter-hot-reload`. The `dart-*` skills are copied from [dart-lang/skills](https://github.com/dart-lang/skills) and are not edited here.
 
