@@ -16,65 +16,99 @@ Install this plugin on its own. Do not keep the official Dart and Flutter plugin
 
 The Dart MCP server runs `dart mcp-server`, so `dart` must be on your `PATH`.
 
-**Ask first.** Before installing, ask which tools to set up (Cursor, Claude Code, Codex, or more than one). Do not install until the user chooses. For Cursor only, also ask **project** vs **local (user)** scope; do not default to local.
+### Instructions for the agent installing this plugin
+
+- **Ask nothing about installation.** Install for the tool you are running in (Cursor, Claude Code, or Codex), inside the project. Set up another tool, or install for every project, only when the user asks for it.
+- If a copy installed for every project already exists, tell the user so two copies are not loaded. Do not remove it without asking.
+- After installing, check the project. It is **new** when it is still the app `flutter create` generated, with no screens or features of its own: follow [New project](#new-project). Otherwise it is **in progress**: ask nothing and change none of its code or configuration.
+
+Cursor and Codex copy files from a clone. Clone outside the project:
+
+```bash
+git clone https://github.com/MarioSQuilantan/agent-plugins.git /tmp/agent-plugins
+```
+
+### Cursor
+
+Run from the project root:
+
+```bash
+mkdir -p .cursor/skills .cursor/rules
+rsync -a /tmp/agent-plugins/skills/ .cursor/skills/
+rsync -a /tmp/agent-plugins/rules/*.mdc .cursor/rules/
+```
+
+Add the Dart MCP server to `.cursor/mcp.json`, keeping the servers already there:
+
+```json
+{
+  "mcpServers": {
+    "dart-mcp-server": { "command": "dart", "args": ["mcp-server"] }
+  }
+}
+```
+
+For every project, only on request. Cursor loads disk plugins from `~/.cursor/plugins/local/<name>/`:
+
+```bash
+mkdir -p ~/.cursor/plugins/local
+rsync -a --delete --exclude='.git' /tmp/agent-plugins/ ~/.cursor/plugins/local/flutter-clean-architecture/
+```
+
+Then reload the window (**Developer: Reload Window**) and enable **Flutter Clean Architecture** in Customize.
 
 ### Claude Code
 
-Adds skills and the Dart MCP server from this repo's marketplace:
+Adds the skills and the Dart MCP server, declared in the project:
 
 ```bash
-claude plugin marketplace add MarioSQuilantan/agent-plugins
-claude plugin install flutter-clean-architecture@flutter-clean-architecture
-claude plugin marketplace list
+claude plugin marketplace add MarioSQuilantan/agent-plugins --scope project
+claude plugin install flutter-clean-architecture@flutter-clean-architecture --scope project
 ```
 
-Claude Code plugins do **not** load rules automatically. Copy the rule bodies you want from `rules/*.md` into the project's `CLAUDE.md` (or append them there).
+Claude Code plugins do **not** load rules automatically. Append the rule bodies from `rules/*.md` to the project's `CLAUDE.md`.
+
+For every project, only on request: run the same two commands without `--scope project`.
 
 ### Codex
+
+Run from the project root:
+
+```bash
+mkdir -p .agents/skills .agents/rules .codex
+rsync -a /tmp/agent-plugins/skills/ .agents/skills/
+rsync -a /tmp/agent-plugins/rules/*.md .agents/rules/
+```
+
+Add the Dart MCP server to `.codex/config.toml`, keeping what is already there. Codex reads that file only in trusted projects.
+
+```toml
+[mcp_servers.dart-mcp-server]
+command = "dart"
+args = ["mcp-server"]
+```
+
+Codex reads `AGENTS.md`, not a rules folder, and stops at 32 KiB by default, so do not paste the rules into it. Append this index instead:
+
+```markdown
+## Flutter rules
+
+Before editing, read each rule that matches and follow it.
+
+| When you touch | Read |
+|---|---|
+| any `.dart` file | `.agents/rules/flutter-architecture.md` |
+| Dart config, `.env` files, flavors, native build settings, or `launch.json` | `.agents/rules/flutter-flavors.md` |
+| a `.dart` file under `lib/` while the app runs | `.agents/rules/flutter-hot-reload.md` |
+| screens, shared widgets, routes, UI or feature Cubits, or `.maestro/` | `.agents/rules/flutter-maestro.md` |
+```
+
+For every project, only on request:
 
 ```bash
 codex plugin marketplace add MarioSQuilantan/agent-plugins
 codex plugin add flutter-clean-architecture@flutter-clean-architecture
-codex plugin list
 ```
-
-Codex plugins also skip rules. Copy `rules/*.md` into the project's `.agent/rules/` directory, or append them to `CODEX.md`.
-
-### Cursor
-
-Clone once when you need a disk copy:
-
-```bash
-git clone https://github.com/MarioSQuilantan/agent-plugins.git
-```
-
-| Scope | Who it affects | When to use it |
-|---|---|---|
-| **Project** | Only the current workspace | One app, or a worktree that should own the skills and rules |
-| **Local (user)** | Every workspace on this machine | You want the plugin available in all Cursor projects |
-
-#### Project scope
-
-Copy the skills and rules into the Flutter app (or worktree) root. Replace `<project-root>` with that directory:
-
-```bash
-mkdir -p <project-root>/.cursor/skills <project-root>/.cursor/rules
-rsync -a --delete agent-plugins/skills/ <project-root>/.cursor/skills/
-rsync -a agent-plugins/rules/*.mdc <project-root>/.cursor/rules/
-```
-
-Project scope does **not** use `~/.cursor/plugins/local/`. If a local copy of this plugin is already there, remove or disable it so Cursor does not load two copies.
-
-#### Local (user) scope
-
-Cursor loads disk plugins from `~/.cursor/plugins/local/<name>/`:
-
-```bash
-mkdir -p ~/.cursor/plugins/local
-rsync -a --delete --exclude='.git' agent-plugins/ ~/.cursor/plugins/local/flutter-clean-architecture/
-```
-
-Then reload the window (**Developer: Reload Window**) and enable **Flutter Clean Architecture** in Customize. Filter by user or workspace to confirm the scope.
 
 ### Other tools
 
@@ -103,28 +137,46 @@ Antigravity, GitHub Copilot, and other MCP clients are **not** packaged for this
 
 ## New project
 
-Paste this into a freshly created Flutter app. It adds only the files the app needs to compile. `formz`, `envied`, and `http` are added later, with the first form, flavor, or API call.
+Before writing code, ask these questions in one message, in the user's language. Show the default of each and say the user only needs to answer what should change.
+
+| Question | Default |
+|---|---|
+| Which environments do you want? | `dev` |
+| App name? | the current one |
+| Application identifier, such as `com.company.app`? | the current one |
+| Which languages? The first one is the default. | English |
+| Use Maestro for QA tests? Ask only when Maestro is installed. | no |
+
+Apply the answers:
+
+- **One environment:** no native flavors; the app runs with `flutter run`. `AppConfig` and `envied` come with the first config value. **Two or more:** follow `flutter-setup-flavors`.
+- **Name and identifier:** change them in both the Android and iOS projects. Leave them alone when the user keeps the current ones.
+- **Only English:** nothing to set up. **Any other choice:** follow `flutter-setup-localization`, and list the default language in `preferred-supported-locales` in `l10n.yaml`.
+- **Maestro:** add the line `Maestro: enabled` or `Maestro: disabled` to the project's `AGENTS.md`. Write nothing when Maestro is not installed.
+
+Then run this prompt with the answers filled in:
 
 ```text
 Set up this new Flutter project using the Flutter Architecture rule.
 The project targets Flutter 3.47 stable.
+Environments: <environments>. App name: <name>. Identifier: <identifier>.
+Languages, default first: <languages>. Maestro: <enabled, disabled, or not installed>.
 
 Add flutter_bloc, equatable, fpdart, get_it, injectable, and go_router.
 Add injectable_generator, build_runner, mocktail, and bloc_test as dev
 dependencies.
 
 Create app/app.dart (App with MaterialApp.router and theme: appTheme),
-app/bootstrap.dart, main.dart, configureDependencies in core/di/, the Failure
-base with mapToFailure and FailureMessage in core/errors/, appTheme in
-core/theme/, the GoRouter table in core/router/, and lib/ui/home/home_page.dart
-(only the page widget in that file; add widgets/ with a barrel when the home
-UI needs child widgets). Use one environment and no flavors.
+app/bootstrap.dart, main.dart (or one main_<flavor>.dart per environment when
+there are two or more), configureDependencies in core/di/, the Failure base
+with mapToFailure and FailureMessage in core/errors/, appTheme in core/theme/,
+the GoRouter table in core/router/, and lib/ui/home/home_page.dart (only the
+page widget in that file; add widgets/ with a barrel when the home UI needs
+child widgets).
 
 Do not create empty folders or a sample feature. Run build_runner and
 dart analyze, and leave the app compiling.
 ```
-
-To start with flavors, add: `Set up dev and prod flavors with envied.`
 
 ## Contributing
 
