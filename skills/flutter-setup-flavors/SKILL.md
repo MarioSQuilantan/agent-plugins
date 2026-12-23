@@ -25,7 +25,7 @@ Pick one case:
 - **Several flavors from scratch.** Two or more environments and no flavors yet.
 - **Add a flavor.** The project already has flavors. Change nothing in the existing ones.
 
-To go from a single environment to several, rename `.env` to `.env.<name>` for the existing environment, then follow "Several flavors from scratch" for all of them.
+To go from a single environment to several, take the existing name from the `Environment: <name>` line in `AGENTS.md`, or ask when there is none. Rename `.env`, when there is one, to `.env.<name>`, then follow "Several flavors from scratch" for all of them.
 
 ## Workflow
 

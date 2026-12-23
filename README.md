@@ -22,7 +22,7 @@ The Dart MCP server runs `dart mcp-server`, so `dart` must be on your `PATH`.
 - If a copy installed for every project already exists, tell the user so two copies are not loaded. Do not remove it without asking.
 - After installing, check the project. It is **new** when it is still the app `flutter create` generated, with no screens or features of its own: follow [New project](#new-project). Otherwise it is **in progress**: ask nothing and change none of its code or configuration.
 
-Cursor and Codex copy files from a clone. Clone outside the project:
+The steps below copy files from a clone. Clone outside the project, or run `git -C /tmp/agent-plugins pull` when the clone is already there:
 
 ```bash
 git clone https://github.com/MarioSQuilantan/agent-plugins.git /tmp/agent-plugins
@@ -66,7 +66,7 @@ claude plugin marketplace add MarioSQuilantan/agent-plugins --scope project
 claude plugin install flutter-clean-architecture@flutter-clean-architecture --scope project
 ```
 
-Claude Code plugins do **not** load rules automatically. Append the rule bodies from `rules/*.md` to the project's `CLAUDE.md`.
+Claude Code plugins do **not** load rules automatically. Append the rule bodies from `/tmp/agent-plugins/rules/*.md` to the project's `CLAUDE.md`.
 
 For every project, only on request: run the same two commands without `--scope project`.
 
@@ -109,6 +109,8 @@ For every project, only on request:
 codex plugin marketplace add MarioSQuilantan/agent-plugins
 codex plugin add flutter-clean-architecture@flutter-clean-architecture
 ```
+
+The Codex plugin does not load rules. Add them to each project with the `.agents/rules/` copy and the `AGENTS.md` index above.
 
 ### Other tools
 

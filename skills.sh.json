@@ -28,10 +28,11 @@
     },
     {
       "title": "Testing & Previews",
-      "description": "Widget tests, Flutter Driver integration tests, and interactive widget previews.",
+      "description": "Widget tests, Flutter Driver integration tests, Maestro QA flows, and interactive widget previews.",
       "skills": [
         "flutter-add-widget-test",
         "flutter-add-integration-test",
+        "flutter-add-maestro-test",
         "flutter-add-widget-preview"
       ]
     }

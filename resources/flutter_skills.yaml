@@ -525,7 +525,7 @@
     Do not hardcode dev and prod. Read the environments from the request; if none are given, ask and suggest dev and prod.
 
     The skill must tell the agent to:
-    *   Pick one case: a single environment (no native flavors, no --flavor), several flavors from scratch, or adding one flavor without changing the existing ones. Explain how to go from one environment to several.
+    *   Pick one case: a single environment (no native flavors, no --flavor), several flavors from scratch, or adding one flavor without changing the existing ones. Explain how to go from one environment to several, taking the existing name from the `Environment: <name>` line in AGENTS.md or asking for it.
     *   Inspect pubspec.yaml, entry points, core/config, core/di, .gitignore, the Android Gradle file, iOS xcconfig files and schemes, and .vscode/launch.json before changing anything.
     *   Add envied, envied_generator, and build_runner when missing.
     *   Create one .env.<flavor> file and a committed .example twin per flavor, ignore .env files and generated env files in git, and add one @Envied class per flavor in core/config/env. Obfuscated fields are static final.
