@@ -11,12 +11,12 @@ Follow the Flutter Flavors rule and the Flutter Architecture rule. The app reads
 
 ## Input
 
-Read the environments from the request. If it does not name them, ask, and suggest `dev`, `pre`, and `prod` as a starting point, not a requirement. Also ask, when it matters for the case, for each flavor's application ID suffix and display name.
+Read the environments from the request. If it does not name them, ask, and suggest `dev` and `prod` as a starting point, not a requirement. Also ask, when it matters for the case, for each flavor's application ID suffix and display name.
 
 ```yaml
-environments: [dev, pre, prod]   # or [prod] for a single environment
+environments: [dev, prod]        # or [prod] for a single environment
 add: demo                         # only when adding to an existing setup
-copy_from: pre                    # the flavor the new one resembles
+copy_from: dev                    # the flavor the new one resembles
 ```
 
 Pick one case:

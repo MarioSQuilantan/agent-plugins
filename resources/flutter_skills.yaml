@@ -494,10 +494,10 @@
     injectable environments for a single environment, several flavors, or one
     more flavor such as demo or qa. Use when creating environments, adding or
     converting flavors, or moving hardcoded config into AppConfig.
-  examplePrompt: "Set up dev, pre, and prod flavors with envied"
+  examplePrompt: "Set up dev and prod flavors with envied"
   instructions: |
     Write a workflow skill for rules/flutter-flavors.mdc and the feature-first architecture in rules/flutter-architecture.mdc.
-    Do not hardcode dev, pre, and prod. Read the environments from the request; if none are given, ask and suggest dev, pre, and prod.
+    Do not hardcode dev and prod. Read the environments from the request; if none are given, ask and suggest dev and prod.
 
     The skill must tell the agent to:
     *   Pick one case: a single environment (no native flavors, no --flavor), several flavors from scratch, or adding one flavor without changing the existing ones. Explain how to go from one environment to several.
