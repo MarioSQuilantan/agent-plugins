@@ -56,6 +56,30 @@
   - https://docs.flutter.dev/testing/integration-tests
   - https://docs.flutter.dev/testing/plugins-in-tests
   - https://docs.flutter.dev/testing/testing-plugins
+- name: flutter-add-maestro-test
+  description: Writes and runs Maestro QA flows for Flutter screens, with
+    Semantics identifiers, a .maestro workspace, and the Maestro MCP server.
+    Use when the project opted into Maestro and a screen or user journey was
+    added or changed, or when the user asks for Maestro or QA flows. Do not
+    use when Maestro is not installed.
+  examplePrompt: "Write a Maestro flow for the login screen"
+  instructions: |
+    Write a workflow skill for rules/flutter-maestro.mdc and the feature-first architecture in rules/flutter-architecture.mdc.
+    It does not replace widget or Cubit tests, or the integration_test skill.
+
+    The skill must tell the agent to:
+    *   Check first: the project opted in (`Maestro: enabled` in AGENTS.md or a .maestro/ folder, and `disabled` wins), Maestro is installed, and the platform is Android, iOS, or web. Stop otherwise. Do not install Maestro unless asked.
+    *   Take the flows from the user's acceptance criteria.
+    *   Add Semantics(identifier: ...) to the elements a flow touches, because Maestro cannot see a Key. Name them <screen>_<element>_<type>. A shared widget takes the identifier as a parameter.
+    *   Keep .maestro/config.yaml with flows: ["flows/**"], one journey per file in flows/, and shared steps in subflows/.
+    *   Start from a known state with clearState and clearKeychain, wait with extendedWaitUntil, pass APP_ID and test credentials as variables, and keep typed Android test data in ASCII.
+    *   Build and install the development flavor, then use list_devices, inspect_screen, and run from the Maestro MCP server, or the CLI without it.
+    *   Diagnose whether the app or the flow failed, stop after four attempts, and never pass a flow by removing or weakening what it checks. Report a flow that did not run as not run.
+  resources:
+    - https://docs.maestro.dev/get-started/supported-platform/flutter
+    - https://docs.maestro.dev/get-started/maestro-mcp
+    - https://docs.maestro.dev/maestro-flows/workspace-management/test-discovery-and-tags
+    - https://api.flutter.dev/flutter/semantics/SemanticsNode/identifier.html
 - name: flutter-fix-layout-issues
   description: Fixes Flutter layout errors (overflows, unbounded constraints)
     using Dart and Flutter MCP tools. Use when addressing "RenderFlex overflowed",
