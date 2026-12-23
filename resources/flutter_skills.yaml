@@ -73,6 +73,7 @@
     *   Add Semantics(identifier: ...) to the elements a flow touches, because Maestro cannot see a Key. Name them <screen>_<element>_<type>. A shared widget takes the identifier as a parameter.
     *   Keep .maestro/config.yaml with flows: ["flows/**"], one journey per file in flows/, and shared steps in subflows/.
     *   Start from a known state with clearState and clearKeychain, wait with extendedWaitUntil, pass APP_ID and test credentials as variables, and keep typed Android test data in ASCII.
+    *   Run flutter analyze and flutter test before building, and clear logcat before each Android run.
     *   Build and install the development flavor, then use list_devices, inspect_screen, and run from the Maestro MCP server, or the CLI without it.
     *   Diagnose whether the app or the flow failed, stop after four attempts, and never pass a flow by removing or weakening what it checks. Report a flow that did not run as not run.
   resources:

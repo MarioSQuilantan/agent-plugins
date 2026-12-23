@@ -29,9 +29,10 @@ Follow the Flutter Maestro QA rule and, when the project uses it, the Flutter Ar
 - [ ] **2. Identifiers.** Name the elements the flow touches and add `Semantics(identifier: ...)`.
 - [ ] **3. Workspace.** Create `.maestro/config.yaml` when it is missing.
 - [ ] **4. Flow.** Write one flow per journey, with an assertion for each criterion. For an adjustment, start from the existing flow.
-- [ ] **5. Build.** Build and install the app under test.
-- [ ] **6. Run.** `list_devices`, then `inspect_screen`, then `run`.
-- [ ] **7. Report.** State which criteria passed, which failed, and which did not run, with the platform and flavor.
+- [ ] **5. Verify.** Run `flutter analyze` and `flutter test`, and fix what fails. A project without tests has nothing to run; say so.
+- [ ] **6. Build.** Build and install the app under test.
+- [ ] **7. Run.** `list_devices`, then `inspect_screen`, then `run`.
+- [ ] **8. Report.** State which criteria passed, which failed, and which did not run, with the platform and flavor.
 
 ## Semantics identifiers
 
@@ -141,13 +142,15 @@ Rebuild and reinstall after each change to the app. Maestro tests what is instal
 
 Use the Maestro MCP tools: `list_devices`, `inspect_screen`, `run` with `files` or `dir`, and `take_screenshot`. Every device tool needs a `device_id`. Ask the user to boot a device when none is connected. Without the MCP server, run `maestro test -e APP_ID=<id> .maestro/`.
 
+On Android, clear the log with `adb -s <device_id> logcat -c` before each run, so it holds only that run.
+
 When a flow fails, find out what failed before editing anything:
 
 | Evidence | Cause | Fix |
 | --- | --- | --- |
 | The identifier is not in `inspect_screen` | Missing `Semantics`, or the element is off screen | Add it, or use `scrollUntilVisible` |
 | The screen shows an error or the wrong state | App | Fix the Dart code |
-| The app closed | App crash | Read `adb logcat -d flutter:V AndroidRuntime:E '*:S'` |
+| The app closed | App crash | Read `adb -s <device_id> logcat -d flutter:V AndroidRuntime:E '*:S'` |
 | The app behaves as the criteria say | Flow | Fix the selector or the wait |
 
 Stop after four attempts on the same failure and report what is still failing. Never pass a flow by removing or weakening what it checks.
