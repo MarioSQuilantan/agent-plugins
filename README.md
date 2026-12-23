@@ -142,7 +142,7 @@ Before writing code, ask these questions in one message, in the user's language.
 
 | Question | Default |
 |---|---|
-| Which environments do you want? | `dev` |
+| Which environments do you want? For example: `prod`, or `dev` and `prod`. | none |
 | App name? | the current one |
 | Application identifier, such as `com.company.app`? | the current one |
 | Which languages? The first one is the default. | English |
@@ -150,7 +150,7 @@ Before writing code, ask these questions in one message, in the user's language.
 
 Apply the answers:
 
-- **One environment:** no native flavors; the app runs with `flutter run`. `AppConfig` and `envied` come with the first config value. **Two or more:** follow `flutter-setup-flavors`.
+- **Environments:** with none or only one, create no flavors; the app runs with `flutter run`, and `AppConfig` and `envied` come with the first config value. When the user wants one environment but does not say which, ask for its name, and add the line `Environment: <name>` to the project's `AGENTS.md` so it is known when a second one is added. With two or more, follow `flutter-setup-flavors`.
 - **Name and identifier:** change them in both the Android and iOS projects. Leave them alone when the user keeps the current ones.
 - **Only English:** nothing to set up. **Any other choice:** follow `flutter-setup-localization`, and list the default language in `preferred-supported-locales` in `l10n.yaml`.
 - **Maestro:** add the line `Maestro: enabled` or `Maestro: disabled` to the project's `AGENTS.md`. Write nothing when Maestro is not installed.
@@ -168,8 +168,8 @@ Add injectable_generator, build_runner, mocktail, and bloc_test as dev
 dependencies.
 
 Create app/app.dart (App with MaterialApp.router and theme: appTheme),
-app/bootstrap.dart, main.dart (or one main_<flavor>.dart per environment when
-there are two or more), configureDependencies in core/di/, the Failure base
+app/bootstrap.dart, main.dart (or, only when there are two or more
+environments, one main_<flavor>.dart per environment), configureDependencies in core/di/, the Failure base
 with mapToFailure and FailureMessage in core/errors/, appTheme in core/theme/,
 the GoRouter table in core/router/, and lib/ui/home/home_page.dart (only the
 page widget in that file; add widgets/ with a barrel when the home UI needs
