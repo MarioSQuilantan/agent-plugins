@@ -6,7 +6,9 @@ Fork of [flutter/agent-plugins](https://github.com/flutter/agent-plugins), maint
 
 ## Flutter version
 
-This plugin targets **Flutter 3.47** stable, which ships with **Dart 3.13**. The skills and rules were checked against Flutter 3.47.9. Widget previews follow that SDK: `PreviewThemeData` is abstract and applies a theme with `apply()`, and the previewer cache is `.widget_preview/` in the project root. The IDE previewer is the one that starts with Flutter 3.47.
+This plugin targets **Flutter 3.50** stable, which ships with **Dart 3.14**. The skills and rules were checked against Flutter 3.50.3.
+
+Flutter 3.50 deprecates `package:flutter/material.dart` and `package:flutter/cupertino.dart` in favor of the `material_ui` and `cupertino_ui` packages, which work from Flutter 3.47. The rules keep the design library a project already uses and migrate only on request. Localization with `material_ui` needs Flutter 3.50.2 or later; the `flutter-setup-localization` skill covers 3.50.0 and 3.50.1. Widget previews follow that SDK: `PreviewThemeData` is abstract and applies a theme with `apply()`, and the previewer cache is `.widget_preview/` in the project root. The IDE previewer is the one that starts with Flutter 3.47 and later.
 
 ## Installation
 
@@ -161,11 +163,12 @@ Then run this prompt with the answers filled in:
 
 ```text
 Set up this new Flutter project using the Flutter Architecture rule.
-The project targets Flutter 3.47 stable.
+The project targets Flutter 3.50 stable and imports design widgets from material_ui.
 Environments: <environments>. App name: <name>. Identifier: <identifier>.
 Languages, default first: <languages>. Maestro: <enabled, disabled, or not installed>.
 
-Add flutter_bloc, equatable, fpdart, get_it, injectable, and go_router.
+Add flutter_bloc, equatable, fpdart, get_it, injectable, and go_router, and
+material_ui when pubspec.yaml does not have it yet.
 Add injectable_generator, build_runner, mocktail, and bloc_test as dev
 dependencies.
 

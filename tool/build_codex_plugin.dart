@@ -13,7 +13,8 @@ const String releaseRepo = 'MarioSQuilantan/agent-plugins';
 /// `description` for the skills-only release, without the MCP server.
 const String releaseDescription =
     'Codex plugin for feature-first Flutter Clean Architecture with Cubit, '
-    'use cases, FpDart, injectable, GoRouter, formz, and envied flavors.';
+    'use cases, FpDart, injectable, GoRouter, formz, envied flavors, and '
+    'opt-in Maestro QA flows.';
 
 /// `interface.longDescription` for the skills-only release.
 const String releaseLongDescription =

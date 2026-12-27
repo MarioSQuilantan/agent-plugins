@@ -2,7 +2,7 @@
   "name": "flutter-clean-architecture",
   "displayName": "Flutter Clean Architecture",
   "version": "1.2.0",
-  "description": "Flutter skills and rules for feature-first Clean Architecture with Cubit, use cases, FpDart, injectable, GoRouter, formz, and envied flavors, plus the Dart MCP server.",
+  "description": "Flutter skills and rules for feature-first Clean Architecture with Cubit, use cases, FpDart, injectable, GoRouter, formz, envied flavors, and opt-in Maestro QA flows, plus the Dart MCP server.",
   "author": {
     "name": "MarioSQuilantan",
     "url": "https://github.com/MarioSQuilantan/agent-plugins"
