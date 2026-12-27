@@ -116,7 +116,7 @@ Follow the appropriate conditional workflow to launch and interact with the Widg
 ### Basic Preview
 ```dart
 import 'package:flutter/widget_previews.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @Preview(name: 'Submit Button', group: 'Form Controls')
 Widget submitButtonPreview() => const ElevatedButton(
@@ -128,7 +128,7 @@ Widget submitButtonPreview() => const ElevatedButton(
 ### Custom Preview with PreviewThemeData and Transformation
 ```dart
 import 'package:flutter/widget_previews.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 final class ThemedPreview extends Preview {
   const ThemedPreview({
@@ -169,7 +169,7 @@ Widget themedButtonPreview() => const ElevatedButton(
 ### MultiPreview Implementation
 ```dart
 import 'package:flutter/widget_previews.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Creates light and dark mode previews automatically.
 final class MultiBrightnessPreview extends MultiPreview {

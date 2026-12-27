@@ -89,6 +89,8 @@ Name the service after the capability (`NetworkService`, `SecureStorageService`)
 
 Architecture and pure-Dart utility packages are imported where their layer allows them: `flutter_bloc` and `go_router` in `lib/ui/`, `lib/shared/`, presentation, and `core/router/`; `formz` in `core/forms/`, UI Cubits under `lib/ui/` and `lib/shared/`, and `lib/ui/` widgets; `envied` only in `core/config/`; `auto_size_text` only in `core/theme/`; `fpdart`, `equatable`, `meta`, and `collection` in any layer; `injectable` annotations on any injectable class; `freezed_annotation` and `json_annotation` where those generators are already used.
 
+Import design widgets from the library the project already uses. Flutter 3.47 added `package:material_ui` and `package:cupertino_ui`, Flutter 3.50 deprecates `package:flutter/material.dart` and `package:flutter/cupertino.dart`, and `flutter create` now uses `material_ui`. Do not migrate an existing project unless the request asks for it; then run `dart fix --apply --code=migrate_design_widgets`. Design libraries stay out of `domain/`, `data/`, and `core/services/`.
+
 ## Dependency direction
 
 The call chain is page → Cubit → use case → repository contract → repository implementation → datasource → core service. A call that can fail returns `Either<Failure, T>` or `TaskEither<Failure, T>`, and the Cubit folds that result into its state. A repository method that watches changes returns a `Stream` instead. `watchSession` emits entities that were already saved. A watch over a source that can fail, such as the database, emits `Either<Failure, T>`, so the datasource still maps that error to a `Failure`. Code examples for each step live in the skill `flutter-apply-architecture-best-practices`.

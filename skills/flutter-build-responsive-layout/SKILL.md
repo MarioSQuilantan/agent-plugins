@@ -75,7 +75,7 @@ In a project that follows the Flutter Architecture rule, keep one widget class p
 
 ```dart
 // e.g. lib/ui/home/widgets/adaptive_layout.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 const double largeScreenMinWidth = 600.0;
 
@@ -107,7 +107,7 @@ Demonstrates preventing a widget from consuming all horizontal space.
 
 ```dart
 // e.g. lib/ui/home/widgets/constrained_content.dart
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class ConstrainedContent extends StatelessWidget {
   const ConstrainedContent({super.key});

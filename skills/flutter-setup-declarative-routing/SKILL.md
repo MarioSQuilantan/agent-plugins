@@ -32,7 +32,7 @@ Follow this workflow to bootstrap a new Flutter application with `go_router` and
 
 ### Task Progress
 - [ ] Create the Flutter application.
-- [ ] Add the `go_router` dependency.
+- [ ] Add the `go_router` and `material_ui` dependencies.
 - [ ] Configure the URL strategy for web/deep linking.
 - [ ] Implement the `GoRouter` configuration.
 - [ ] Bind the router to `MaterialApp.router`.
@@ -42,16 +42,16 @@ Run the following commands to create the app and add the required routing packag
 ```bash
 flutter create <app-name>
 cd <app-name>
-flutter pub add go_router
+flutter pub add go_router material_ui
 ```
 
 ### 2. Configure the Router
 Skip this sample when the project follows the Flutter Architecture rule. It is a standalone app with the router in `main.dart`. Add `flutter_web_plugins` from the Flutter SDK (`flutter pub add flutter_web_plugins --sdk=flutter`) before importing it, or the analyzer reports `depend_on_referenced_packages`.
 
 ```dart
-import 'package:flutter/material.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter_web_plugins/url_strategy.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   // Use path URL strategy to remove the '#' from web URLs

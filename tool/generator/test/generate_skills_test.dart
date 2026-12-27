@@ -69,7 +69,7 @@ void main() {
                 {
                   'content': {
                     'parts': [
-                      {'text': 'Generated Content'},
+                      {'text': '# Generated Content'},
                     ],
                   },
                 },
@@ -146,7 +146,7 @@ void main() {
                 {
                   'content': {
                     'parts': [
-                      {'text': 'Generated Content'},
+                      {'text': '# Generated Content'},
                     ],
                   },
                 },
@@ -214,7 +214,7 @@ void main() {
                 {
                   'content': {
                     'parts': [
-                      {'text': 'Generated Budget Content'},
+                      {'text': '# Generated Budget Content'},
                     ],
                   },
                 },
@@ -292,7 +292,7 @@ void main() {
                 {
                   'content': {
                     'parts': [
-                      {'text': 'Generated Model Content'},
+                      {'text': '# Generated Model Content'},
                     ],
                   },
                 },
@@ -362,7 +362,7 @@ void main() {
                 {
                   'content': {
                     'parts': [
-                      {'text': 'Generated Budget Content'},
+                      {'text': '# Generated Budget Content'},
                     ],
                   },
                 },
@@ -590,6 +590,78 @@ void main() {
 
       final skillDir = Directory(p.join(tempDir.path, 'dry-run-skill'));
       expect(skillDir.existsSync(), isFalse);
+    });
+
+    test('includes companion files in prompt and warns on link issues', () async {
+      final inputData = [
+        {
+          'name': 'flutter-multi',
+          'description': 'Multi-file skill',
+          'resources': ['https://example.com/doc'],
+          'files': [
+            {'path': 'examples/demo.dart', 'description': 'Runnable demo.'},
+          ],
+        },
+      ];
+      inputYamlFile.writeAsStringSync(jsonEncode(inputData));
+
+      final skillDir = Directory(p.join(tempDir.path, 'flutter-multi'));
+      File(p.join(skillDir.path, 'examples', 'demo.dart'))
+        ..createSync(recursive: true)
+        ..writeAsStringSync('void main() {}');
+
+      final logs = <String>[];
+      final sub = Logger.root.onRecord.listen((r) => logs.add(r.message));
+      addTearDown(sub.cancel);
+
+      final geminiRequests = <String>[];
+      final mockClient = MockClient((request) async {
+        if (request.url.toString().startsWith('https://example.com')) {
+          return http.Response('<h1>Doc</h1>', 200);
+        }
+        if (request.url.toString().contains('generativelanguage')) {
+          geminiRequests.add(request.body);
+          return http.Response(
+            jsonEncode({
+              'candidates': [
+                {
+                  'content': {
+                    'parts': [
+                      {
+                        'text':
+                            '# Multi\n\nSee [broken](references/missing.md).\n',
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+            200,
+          );
+        }
+        return http.Response('Not Found', 404);
+      });
+
+      final command = GenerateSkillCommand(
+        environment: {'GEMINI_API_KEY': 'test-key'},
+        httpClient: mockClient,
+        outputDir: tempDir,
+      );
+      runner.addCommand(command);
+
+      await runner.run(['generate-skill', inputYamlFile.path]);
+
+      expect(geminiRequests.single, contains('examples/demo.dart'));
+      expect(geminiRequests.single, contains('Runnable demo.'));
+      expect(
+        logs,
+        containsAll([
+          contains('Linked file does not exist: references/missing.md'),
+          contains(
+            'Declared companion file "examples/demo.dart" is not linked',
+          ),
+        ]),
+      );
     });
   });
 }

@@ -9,6 +9,7 @@ import 'package:logging/logging.dart';
 import 'package:path/path.dart' as p;
 
 import '../models/skill_params.dart';
+import '../services/companion_file_checker.dart';
 import '../services/gemini_service.dart';
 import '../services/resource_fetcher_service.dart';
 import 'base_skill_command.dart';
@@ -84,6 +85,7 @@ class UpdateSkillCommand extends BaseSkillCommand {
         skill.name,
         skill.description,
         instructions: skill.instructions,
+        companionFiles: skill.files,
         thinkingBudget: thinkingBudget,
       );
 
@@ -100,6 +102,14 @@ class UpdateSkillCommand extends BaseSkillCommand {
             'The Agent Skills standard (https://agentskills.io) recommends keeping SKILL.md under 500 lines.',
           );
         }
+
+        await checkCompanionFiles(
+          skillMarkdown: generatedContent,
+          skillDir: skillFile.parent,
+          companionFiles: skill.files,
+          logger: logger,
+          logPrefix: '  Warning: ',
+        );
       } else {
         logger.severe('  Failed to update content for ${skill.name}');
       }
