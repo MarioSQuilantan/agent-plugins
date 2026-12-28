@@ -142,30 +142,30 @@ Antigravity, GitHub Copilot, and other MCP clients are **not** packaged for this
 
 ## New project
 
-Before writing code, ask these questions in one message, in the user's language. Show the default of each and say the user only needs to answer what should change.
+A new project uses these defaults. Do not ask; change a value only when the user already gave it in the request.
 
-| Question | Default |
+| Setting | Default |
 |---|---|
-| Which environments do you want? For example: `prod`, or `dev` and `prod`. | none |
-| App name? | the current one |
-| Application identifier, such as `com.company.app`? | the current one |
-| Which languages? The first one is the default. | English |
-| Use Maestro for QA tests? Ask only when Maestro is installed. | no |
+| Environments | none |
+| App name | the current one |
+| Application identifier | the current one |
+| Languages | English |
+| Maestro for QA tests | disabled, and nothing written when Maestro is not installed |
 
-Apply the answers:
+Apply them:
 
-- **Environments:** with none or only one, create no flavors; the app runs with `flutter run`, and `AppConfig` and `envied` come with the first config value. When the user wants one environment but does not say which, ask for its name, and add the line `Environment: <name>` to the project's `AGENTS.md` so it is known when a second one is added. With two or more, follow `flutter-setup-flavors`.
-- **Name and identifier:** change them in both the Android and iOS projects. Leave them alone when the user keeps the current ones.
-- **Only English:** nothing to set up. **Any other choice:** follow `flutter-setup-localization`, and list the default language in `preferred-supported-locales` in `l10n.yaml`.
-- **Maestro:** add the line `Maestro: enabled` or `Maestro: disabled` to the project's `AGENTS.md`. Write nothing when Maestro is not installed.
+- **Environments:** create no flavors; the app runs with `flutter run`, and `AppConfig` and `envied` come with the first config value. If the request already names two or more environments, follow `flutter-setup-flavors`. If it names one, add the line `Environment: <name>` to the project's `AGENTS.md`.
+- **Name and identifier:** leave them alone unless the request gives a new one; change a new one in both the Android and iOS projects.
+- **Only English:** nothing to set up. **Any other language in the request:** follow `flutter-setup-localization`, and list the default language in `preferred-supported-locales` in `l10n.yaml`.
+- **Maestro:** add the line `Maestro: disabled` to the project's `AGENTS.md`, or `Maestro: enabled` when the request asks for Maestro. Write nothing when Maestro is not installed.
 
-Then run this prompt with the answers filled in:
+Then run this prompt, replacing a default only with a value the request already gave:
 
 ```text
 Set up this new Flutter project using the Flutter Architecture rule.
 The project targets Flutter 3.50 stable and imports design widgets from material_ui.
-Environments: <environments>. App name: <name>. Identifier: <identifier>.
-Languages, default first: <languages>. Maestro: <enabled, disabled, or not installed>.
+Environments: none. App name: keep the current one. Identifier: keep the current one.
+Languages: English. Maestro: disabled, or not installed when Maestro is not installed.
 
 Add flutter_bloc, equatable, fpdart, get_it, injectable, and go_router, and
 material_ui when pubspec.yaml does not have it yet.
@@ -173,8 +173,7 @@ Add injectable_generator, build_runner, mocktail, and bloc_test as dev
 dependencies.
 
 Create app/app.dart (App with MaterialApp.router and theme: appTheme),
-app/bootstrap.dart, main.dart (or, only when there are two or more
-environments, one main_<flavor>.dart per environment), configureDependencies in core/di/, the Failure base
+app/bootstrap.dart, main.dart, configureDependencies in core/di/, the Failure base
 with mapToFailure and FailureMessage in core/errors/, appTheme in core/theme/,
 the GoRouter table in core/router/, and lib/ui/home/home_page.dart (only the
 page widget in that file; add widgets/ with a barrel when the home UI needs
